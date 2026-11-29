@@ -160,7 +160,8 @@ useHead(() => ({
               <UIcon name="i-lucide-sparkle" class="mt-1 size-5 shrink-0 text-primary" aria-hidden="true" />{{ h }}
             </li>
           </ul>
-          <p v-if="p.description" class="whitespace-pre-line text-body">{{ p.description }}</p>
+          <!-- eslint-disable-next-line vue/no-v-html -- sanitised by the API (rich-text allowlist) -->
+          <div v-if="p.description" class="mz-prose text-body" data-testid="product-description" v-html="p.description" />
         </section>
 
         <section v-if="p.included.length || p.not_included.length" class="grid gap-8 sm:grid-cols-2">
