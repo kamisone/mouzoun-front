@@ -27,12 +27,24 @@ export async function usePublicPage(target: () => { kind: 'home' } | { kind: 'sl
   }, { watch: [locale] })
   const { data, refresh } = request
 
-  watchEffect(() => {
+  // The language switcher and hreflang links lead to this page's slug in each language.
+  // - Never inside a `watchEffect`: `setI18nParams` reads and rewrites the route meta and head the
+  //   switcher renders from, so tracking its reads looped (page → page: "Maximum recursive updates
+  //   in <MzLocaleSwitcher>", a frozen browser in production).
+  // - On the client, once mounted: during setup the previous page is still mounted, and its i18n
+  //   route watcher copied its own slugs onto the new route (switcher one page behind).
+  const applyI18nParams = () => {
     const page = data.value?.page
     if (!page || page.type === 'home') return
-    // The language switcher and hreflang links lead to this page's slug in each language.
     setI18nParams(Object.fromEntries(page.hreflang.map(h => [h.locale, { slug: h.path.replace(/^\/(?:[a-z]{2}\/)?/, '').split('/') }])))
-  })
+  }
+  if (import.meta.server) watch(() => data.value?.page, applyI18nParams, { immediate: true })
+  else {
+    onMounted(() => {
+      applyI18nParams()
+      watch(() => data.value?.page, applyI18nParams)
+    })
+  }
 
   useSeo({
     title: () => data.value?.page.seo.title ?? '',
