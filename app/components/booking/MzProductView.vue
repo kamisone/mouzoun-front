@@ -20,6 +20,15 @@ const gallery = computed(() => (p.value.gallery.length ? p.value.gallery : p.val
 /** The video, when there is one, is the first (large) tile; the images follow. */
 const video = computed(() => p.value.video ?? null)
 const tiles = computed(() => gallery.value.slice(0, video.value ? 4 : 5))
+// Phones: position in the swipeable strip (scrollLeft is negative in Arabic, hence `abs`).
+const strip = useTemplateRef<HTMLElement>('strip')
+const slide = ref(0)
+const slideCount = computed(() => gallery.value.length + (video.value ? 1 : 0))
+function onSwipe() {
+  const el = strip.value
+  if (!el?.clientWidth) return
+  slide.value = Math.min(slideCount.value - 1, Math.round(Math.abs(el.scrollLeft) / el.clientWidth))
+}
 const minutes = (n: number | null | undefined) => (n ? (n % 60 === 0 ? t('common.hours', { n: n / 60 }) : t('common.minutes', { n })) : null)
 
 const facts = computed(() => {
@@ -120,9 +129,16 @@ useHead(() => ({
       </header>
     </MzContainer>
 
-    <MzContainer v-if="gallery.length || video">
-      <div class="grid gap-2 lg:grid-cols-4 lg:grid-rows-2" data-testid="product-gallery">
-        <div v-if="video" class="aspect-4/3 overflow-hidden rounded-sm lg:col-span-2 lg:row-span-2" data-testid="product-video">
+    <!-- Phones: every image, one 4:3 at a time, swipeable, with "2 / 7". Larger screens: the
+         video or first image large and four tiles (the rest is hidden, and lazy so not loaded). -->
+    <MzContainer v-if="gallery.length || video" class="relative">
+      <div
+        ref="strip"
+        class="flex snap-x snap-mandatory gap-2 overflow-x-auto overscroll-x-contain [scrollbar-width:none] lg:grid lg:snap-none lg:grid-cols-4 lg:grid-rows-2 lg:overflow-visible"
+        data-testid="product-gallery"
+        @scroll.passive="onSwipe"
+      >
+        <div v-if="video" class="aspect-4/3 w-full shrink-0 snap-center overflow-hidden rounded-sm lg:col-span-2 lg:row-span-2 lg:w-auto" data-testid="product-video">
           <MzVideoPlayer
             :src="video.url"
             :poster="p.cover"
@@ -132,7 +148,7 @@ useHead(() => ({
           />
         </div>
         <MzImage
-          v-for="(img, i) in tiles"
+          v-for="(img, i) in gallery"
           :key="img.id"
           :src="img.url"
           :alt="img.alt ?? p.name"
@@ -140,9 +156,13 @@ useHead(() => ({
           :priority="i === 0 && !video"
           sizes="xs:100vw lg:50vw"
           rounded
-          :class="i === 0 && !video ? 'lg:col-span-2 lg:row-span-2' : 'hidden lg:block'"
+          class="w-full shrink-0 snap-center max-lg:aspect-4/3! lg:w-auto"
+          :class="i >= tiles.length ? 'lg:hidden' : i === 0 && !video && 'lg:col-span-2 lg:row-span-2'"
         />
       </div>
+      <span v-if="slideCount > 1" class="absolute end-9 top-3 rounded-full bg-default/90 px-2 py-1 text-caption tabular-nums lg:hidden" data-testid="product-gallery-counter" aria-hidden="true">
+        {{ slide + 1 }} / {{ slideCount }}
+      </span>
     </MzContainer>
 
     <MzContainer class="grid gap-12 pt-12 lg:grid-cols-12 lg:gap-16">
