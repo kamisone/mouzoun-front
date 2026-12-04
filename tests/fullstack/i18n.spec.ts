@@ -155,7 +155,7 @@ test('German cannot launch before its checklist passes; Spanish can be withdrawn
   await ready(page)
   await page.getByTestId('launch-de').click()
   await expect(page.getByTestId('launch-checklist')).toBeVisible()
-  await expect(page.getByTestId('check-emails')).toBeVisible()
+  await expect(page.getByTestId('check-home')).toBeVisible()
   await expect(page.getByTestId('launch-confirm')).toBeDisabled()
   await page.keyboard.press('Escape')
 
@@ -193,7 +193,7 @@ test('a booking made in Spanish is confirmed in Spanish, by email too', async ({
   await page.getByTestId('checkout-submit').click()
   await expect(page.getByTestId('booking-page')).toBeVisible()
   await expect(page.locator('html')).toHaveAttribute('lang', 'es')
-  // The email: the Spanish template (seed text) with Spanish dates, never French.
-  const mail = await mailMatching(email, /Plantilla de ejemplo[\s\S]*/)
+  // The email: the Spanish template (migration 0040) with Spanish dates, never French.
+  const mail = await mailMatching(email, /[\s\S]*El equipo de[\s\S]*/)
   expect(mail[0]).toMatch(MONTHS_ES)
 })
