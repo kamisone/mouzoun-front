@@ -14,12 +14,14 @@ const year = new Date().getFullYear()
 const { reopen } = useConsent()
 // Seller identity and legal pages (French law: mentions légales, CGV...), from the shop config.
 const { data: shop } = useShopConfig()
-const legalLinks = computed(() => {
-  const pages = shop.value?.legal_pages ?? {}
-  return (['notice', 'cgv', 'privacy', 'cookies', 'withdrawal', 'shipping'] as const)
-    .filter(k => pages[k])
-    .map(k => ({ key: k, label: t(`footer.legalPages.${k}`), to: localePath(`/${pages[k]}`) }))
-})
+// In a language without legal pages of its own (es, de): the fallback language's, marked.
+const legalLink = useLegalLink()
+const legalLinks = computed(() =>
+  (['notice', 'cgv', 'privacy', 'cookies', 'withdrawal', 'shipping'] as const)
+    .map(k => ({ key: k, label: t(`footer.legalPages.${k}`), link: shop.value ? legalLink(k) : null }))
+    .filter(l => l.link)
+    .map(l => ({ key: l.key, label: l.label, to: l.link!.to, hreflang: l.link!.hreflang, note: l.link!.note })),
+)
 const email = ref('')
 
 // The official profiles, also declared to search engines (schema.org sameAs) so they show
@@ -110,7 +112,9 @@ function subscribe() {
         </p>
         <div class="flex flex-wrap items-center gap-6">
           <nav v-if="legalLinks.length" :aria-label="t('footer.legal')" class="flex flex-wrap gap-x-6 gap-y-2">
-            <NuxtLink v-for="l in legalLinks" :key="l.key" :to="l.to" class="hover:text-default">{{ l.label }}</NuxtLink>
+            <NuxtLink v-for="l in legalLinks" :key="l.key" :to="l.to" :hreflang="l.hreflang" class="hover:text-default">
+              {{ l.label }}<span v-if="l.note" class="text-dimmed"> ({{ l.note }})</span>
+            </NuxtLink>
           </nav>
           <template v-else>
             <span>{{ t('footer.legal') }}</span>

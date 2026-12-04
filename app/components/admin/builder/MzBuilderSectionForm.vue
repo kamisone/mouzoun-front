@@ -13,7 +13,9 @@ const props = defineProps<{ type: SectionType, index: number, errors: FieldError
 provide('builder-section-type', computed(() => props.type.code))
 const block = defineModel<BlockDraft>({ required: true })
 const emit = defineEmits<{ editShared: [id: string] }>()
-const { t, locales } = useI18n()
+const { t } = useI18n()
+// Every language (a section can be hidden in a language being prepared).
+const { all: locales } = useAdminLocales()
 const path = computed(() => `/blocks/${props.index}`)
 
 const groupsOf = (root: SchemaNode | null) =>
@@ -31,7 +33,7 @@ watch(() => block.value.id, () => (tab.value = groups.value[0] ?? 'display'))
 
 const contentHas = (group: string) => groupsOf(props.type.content_schema).includes(group)
 const devices = computed(() => ['all', 'desktop', 'mobile'].map(v => ({ label: t(`admin.builder.devices.${v}`), value: v })))
-const languageItems = computed(() => locales.value.map(l => ({ label: l.name ?? l.code, value: String(l.code) })))
+const languageItems = computed(() => locales.value.map(l => ({ label: l.native_name, value: l.code })))
 const errorsAt = (p: string) => props.errors.filter(e => e.path === p || e.path.startsWith(`${p}/`))
 const topErrors = computed(() => props.errors.filter(e => ['', '/type', '/id', '/shared_block_id'].includes(e.path.slice(path.value.length))))
 </script>

@@ -64,7 +64,7 @@ describe('stay and activity category form', () => {
     expect((wrapper.get('[data-testid="slug-fr"] input, input[data-testid="slug-fr"]').element as HTMLInputElement).value).toBe('aventure-desert')
     await wrapper.get('[data-testid="save-category"]').trigger('click')
     await flushPromises()
-    expect(api.save).toHaveBeenCalledWith(expect.objectContaining({ translations: { fr: expect.objectContaining({ name: 'Aventure désert', slug: 'aventure-desert' }) } }), undefined)
+    expect(api.save).toHaveBeenCalledWith(expect.objectContaining({ translations: { fr: expect.objectContaining({ name: 'Aventure désert', slug: 'aventure-desert' }) } }), undefined, undefined)
     expect(shopApi.save).not.toHaveBeenCalled()
   })
 })

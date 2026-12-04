@@ -71,11 +71,17 @@ const navigation = computed<NavigationMenuItem[]>(() => [
   { label: t('admin.customers'), icon: 'i-lucide-users', to: '/admin/customers' },
   { label: t('admin.scan.title'), icon: 'i-lucide-scan-qr-code', to: '/admin/scan' },
   { label: t('admin.content'), icon: 'i-lucide-file-text', to: '/admin/pages' },
+  ...(user.value?.permissions.includes('content.read')
+    ? [
+        { label: t('admin.i18n.translationsTitle'), icon: 'i-lucide-languages', to: '/admin/translations' },
+        { label: t('admin.emails.title'), icon: 'i-lucide-mail', to: '/admin/emails' },
+      ]
+    : []),
   ...(user.value?.permissions.some(p => p === 'seo.manage' || p === 'content.read')
     ? [{ label: t('admin.seo.title'), icon: 'i-lucide-search-check', to: '/admin/seo' }]
     : []),
   { label: t('admin.media'), icon: 'i-lucide-images', disabled: true, badge: t('admin.upcoming') },
-  ...(user.value?.permissions.includes('settings.write')
+  ...(user.value?.permissions.some(p => p === 'settings.write' || p === 'locales.manage')
     ? [{
         label: t('admin.settings'),
         icon: 'i-lucide-settings',
@@ -83,7 +89,8 @@ const navigation = computed<NavigationMenuItem[]>(() => [
         defaultOpen: route.path.startsWith('/admin/settings'),
         children: [
           { label: t('admin.settingsAccount'), to: '/admin/settings', exact: true },
-          { label: t('admin.legalEntity.nav'), to: '/admin/settings/legal-entity' },
+          ...(user.value?.permissions.includes('settings.write') ? [{ label: t('admin.legalEntity.nav'), to: '/admin/settings/legal-entity' }] : []),
+          ...(user.value?.permissions.includes('locales.manage') ? [{ label: t('admin.i18n.languagesTitle'), to: '/admin/settings/languages' }] : []),
         ],
       } as NavigationMenuItem]
     : [{ label: t('admin.settings'), icon: 'i-lucide-settings', to: '/admin/settings' }]),

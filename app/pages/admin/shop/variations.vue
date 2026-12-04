@@ -9,7 +9,10 @@ import type { Json } from '~/utils/shop-admin-api'
  */
 definePageMeta({ layout: 'admin', middleware: 'admin-auth', i18n: false, title: 'admin.shop.nav.variations' })
 
-const LOCALES = ['fr', 'en', 'ar'] as const
+const adminLocales = useAdminLocales()
+await adminLocales.ensure()
+const LOCALES = adminLocales.codes.value
+const DEFAULT = adminLocales.defaultCode.value
 const DISPLAYS = ['button', 'swatch', 'dropdown'] as const
 const { t } = useI18n()
 const admin = useAdminApi()
@@ -18,7 +21,7 @@ const { can, act } = useShopAdmin()
 const { data, refresh } = await useAsyncData('admin-shop-variations', () => admin.shop.variations.list())
 const canEdit = computed(() => can('shop.catalog'))
 
-const names = (o: Json) => ({ fr: '', en: '', ar: '', ...(o ?? {}) })
+const names = (o: Json) => ({ ...Object.fromEntries(LOCALES.map(l => [l, ''])), ...(o ?? {}) })
 const blankValue = (): Json => ({ id: null, code: '', labels: names({}), swatch_color: '', swatch_media_id: undefined, adjustment: null, is_active: true })
 const blank = (): Json => ({ code: '', admin_label: '', display_type: 'button', category_id: 'all', sort_order: 0, is_active: true, names: names({}), values: [blankValue()] })
 
@@ -79,7 +82,7 @@ async function generate() {
   const target: Record<string, Record<string, string>> = Object.fromEntries(LOCALES.map(l => [l, {}]))
   await gen.generate(source, target)
   for (const l of LOCALES) {
-    if (l === 'fr') continue
+    if (l === DEFAULT) continue
     for (const [k, value] of Object.entries(target[l]!)) {
       if (!value) continue
       if (k === 'name') f.names[l] = value
@@ -143,8 +146,8 @@ const adjustment = (minor: number | null) => minor ? `${minor > 0 ? '+' : '−'}
       <template #body>
         <form id="variation" class="flex flex-col gap-4" @submit.prevent="save">
           <div class="grid gap-3 sm:grid-cols-3">
-            <UFormField v-for="l in LOCALES" :key="l" :label="`${t('admin.shop.variations.name')} (${l})`" :required="l === 'fr'" :name="`name-${l}`">
-              <UInput v-model="form.names[l]" :dir="l === 'ar' ? 'rtl' : 'ltr'" class="w-full" />
+            <UFormField v-for="l in LOCALES" :key="l" :label="`${t('admin.shop.variations.name')} (${l})`" :required="l === DEFAULT" :name="`name-${l}`">
+              <UInput v-model="form.names[l]" :dir="adminLocales.dir(l)" class="w-full" />
             </UFormField>
           </div>
           <MzGenerateButton :generating="gen.generating.value" :error="gen.error.value" :disabled="!form.names.fr?.trim()" @click="generate" />
@@ -173,8 +176,8 @@ const adjustment = (minor: number | null) => minor ? `${minor > 0 ? '+' : '−'}
             <legend class="mb-2 font-medium">{{ t('admin.shop.variations.values') }}</legend>
             <div v-for="(v, i) in form.values" :key="v.id ?? `new-${i}`" class="flex flex-col gap-2 rounded-md border border-default p-3" :class="!v.is_active && 'opacity-70'">
               <div class="flex flex-wrap items-end gap-2">
-                <UFormField v-for="l in LOCALES" :key="l" :label="`${t('admin.shop.variations.value')} (${l})`" :required="l === 'fr'" :name="`value-${i}-${l}`" class="w-36">
-                  <UInput v-model="v.labels[l]" :dir="l === 'ar' ? 'rtl' : 'ltr'" size="sm" class="w-full" />
+                <UFormField v-for="l in LOCALES" :key="l" :label="`${t('admin.shop.variations.value')} (${l})`" :required="l === DEFAULT" :name="`value-${i}-${l}`" class="w-36">
+                  <UInput v-model="v.labels[l]" :dir="adminLocales.dir(l)" size="sm" class="w-full" />
                 </UFormField>
                 <UFormField :label="t('admin.shop.variations.code')" :name="`value-code-${i}`" class="w-28">
                   <UInput v-model="v.code" :disabled="!!v.id" dir="ltr" size="sm" placeholder="500g" class="w-full" />

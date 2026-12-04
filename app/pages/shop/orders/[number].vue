@@ -6,7 +6,7 @@ import type { OrderItem, OrderView } from '~/utils/shop-types'
  * Stripe (`?paid=1`) it polls the status until the webhook marked the order paid: the redirect
  * itself never changes anything. Tracking, pickup code, bank details, returns, invoice.
  */
-definePageMeta({ i18n: { paths: { fr: '/boutique/orders/[number]', en: '/shop/orders/[number]', ar: '/boutique/orders/[number]' } } })
+definePageMeta({ i18n: { paths: { fr: '/boutique/orders/[number]', en: '/shop/orders/[number]', ar: '/boutique/orders/[number]', es: '/tienda/orders/[number]', de: '/shop/orders/[number]' } } })
 
 const { t } = useI18n()
 const route = useRoute()

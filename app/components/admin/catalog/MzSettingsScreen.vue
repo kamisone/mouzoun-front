@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { CATALOG_LOCALES, type SettingField } from '~/utils/catalog-admin-api'
+import type { SettingField } from '~/utils/catalog-admin-api'
 import { apiError } from '~/utils/catalog-admin-api'
 
 /**
@@ -23,6 +23,7 @@ const props = defineProps<{
   section?: string
 }>()
 const { t } = useI18n()
+const { codes: localeCodes, dir: localeDir } = useAdminLocales()
 const toast = useToast()
 const { user } = useAuth()
 const canWrite = computed(() => user.value?.permissions.includes(props.permission) ?? false)
@@ -105,7 +106,7 @@ const err = (key: string) => (errors.value[key] ? t(`admin.catalog.errors.${erro
             <template v-if="!f.when || f.when(form)">
               <UFormField v-if="f.type === 'names'" :label="f.label" :name="f.key" :error="err(`${f.key}.fr`)">
                 <div class="grid gap-2 sm:grid-cols-3">
-                  <UInput v-for="l in CATALOG_LOCALES" :key="l" v-model="form[f.key][l]" :placeholder="l.toUpperCase()" :dir="l === 'ar' ? 'rtl' : 'ltr'" :aria-label="`${f.label} (${l})`" />
+                  <UInput v-for="l in localeCodes" :key="l" v-model="form[f.key][l]" :placeholder="l.toUpperCase()" :dir="localeDir(l)" :lang="l" :aria-label="`${f.label} (${l})`" />
                 </div>
               </UFormField>
               <UFormField v-else-if="f.type === 'periods'" :label="f.label" :name="f.key" :help="f.help">

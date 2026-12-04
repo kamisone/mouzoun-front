@@ -1,6 +1,7 @@
 import { mockApi, seriousViolations, expect, test } from './fixtures'
 
-for (const [path, lang, dir] of [['/', 'fr-FR', 'ltr'], ['/en', 'en-GB', 'ltr'], ['/ar', 'ar-MA', 'rtl']] as const) {
+// `<html lang>` is the language's `hreflang` (its code): fr, en, ar.
+for (const [path, lang, dir] of [['/', 'fr', 'ltr'], ['/en', 'en', 'ltr'], ['/ar', 'ar', 'rtl']] as const) {
   test(`home ${path} renders with lang=${lang} dir=${dir}`, async ({ page }) => {
     const response = await page.goto(path)
     expect(response?.status()).toBe(200)
@@ -130,7 +131,9 @@ test('choosing a language on the public site opens the same page in that languag
   await page.locator('header').getByRole('button', { name: /Langue/ }).first().click()
   await page.getByTestId('locale-en').click()
   await expect(page).toHaveURL(/\/en$/)
-  await expect(page.locator('html')).toHaveAttribute('lang', 'en-GB')
+  // The API's `hreflang` (`en`); i18n's BCP 47 tag when the public languages can't be read (here
+  // the API is mocked in the browser only).
+  await expect(page.locator('html')).toHaveAttribute('lang', /^en(-GB)?$/)
 })
 
 test('the admin keeps the language chosen there after a reload', async ({ page }) => {
@@ -139,9 +142,9 @@ test('the admin keeps the language chosen there after a reload', async ({ page }
   await expect(page.getByRole('heading', { level: 1, name: "Aujourd'hui" })).toBeVisible()
   await page.getByRole('button', { name: /Langue/ }).first().click()
   await page.getByTestId('locale-en').click()
-  await expect(page.locator('html')).toHaveAttribute('lang', 'en-GB')
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en')
   await page.reload()
-  await expect(page.locator('html')).toHaveAttribute('lang', 'en-GB')
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en')
   await expect(page.getByRole('heading', { level: 1, name: "Aujourd'hui" })).toBeHidden()
   await expect(page).toHaveURL(/\/admin$/)
 })

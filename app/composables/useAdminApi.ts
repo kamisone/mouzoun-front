@@ -1,6 +1,7 @@
 import { shopAdminApi } from '~/utils/shop-admin-api'
 import { catalogAdminApi } from '~/utils/catalog-admin-api'
 import { seoAdminApi } from '~/utils/seo-admin-api'
+import { i18nAdminApi } from '~/utils/i18n-admin-api'
 import type { LegalEntityForm, LegalEntityResponse } from '~/utils/legal-entity'
 import type { Media, MediaKind, MediaVisibility, Paginated, User } from '~/utils/types'
 import type { PaymentOption, RegisterGuest, TripItem, TripQuote } from '~/utils/booking-types'
@@ -33,6 +34,8 @@ export function useAdminApi() {
     catalog: catalogAdminApi(http),
     /** Redirects, 404 log, sitemap and URL tester (`/v1/admin/seo/...`). */
     seo: seoAdminApi(http),
+    /** Languages (Langues), translation status, per-language publication, Traductions. */
+    i18n: i18nAdminApi(http),
     /** Machine translation of admin content: the source locale's fields → every other locale. */
     translations: {
       generate: (body: { fields: Record<string, string>, html?: string[], source_locale?: string, targets?: string[] }) =>
@@ -138,7 +141,8 @@ export function useAdminApi() {
       publishCheck: (id: string) => http<PublishCheck>(`/pages/${id}/publish-check`),
       /** Tokens a legal page may use (the builder's "Insert company field" picker). */
       legalTokens: () => http<{ tokens: string[] }>('/pages/legal-tokens'),
-      publish: (id: string, body: { publish_at?: string | null, note?: string | null }) => http<{ revision: RevisionSummary }>(`/pages/${id}/publish`, { method: 'POST', body }),
+      /** `locales`: the strict languages (es, de) the new revision is live in (each complete). */
+      publish: (id: string, body: { publish_at?: string | null, note?: string | null, locales?: string[] }) => http<{ revision: RevisionSummary }>(`/pages/${id}/publish`, { method: 'POST', body }),
       revisions: (id: string) => http<{ revisions: RevisionSummary[] }>(`/pages/${id}/revisions`),
       restore: (revisionId: string) => http<{ tree: BuilderTree, errors: FieldError[] }>(`/revisions/${revisionId}/restore`, { method: 'POST' }),
       cancel: (revisionId: string) => http<{ revision: RevisionSummary }>(`/revisions/${revisionId}/cancel`, { method: 'POST' }),

@@ -8,6 +8,7 @@ import type { Json } from '~/utils/shop-admin-api'
  */
 definePageMeta({ layout: 'admin', middleware: 'admin-auth', i18n: false, title: 'admin.shop.nav.france' })
 const { t } = useI18n()
+const { codes: localeCodes } = useAdminLocales()
 const admin = useAdminApi()
 const { money } = useMoney()
 const { date } = useDate()
@@ -23,7 +24,7 @@ const [{ data: compliance, refresh: refreshCompliance }, { data: entities, refre
 // Legal entities: edited one at a time.
 const editing = ref<Json | null>(null)
 function edit(e: Json) {
-  editing.value = JSON.parse(JSON.stringify({ ...e, registration: e.registration ?? {}, address: e.address ?? {}, invoice_footer: { fr: '', en: '', ar: '', ...e.invoice_footer } }))
+  editing.value = JSON.parse(JSON.stringify({ ...e, registration: e.registration ?? {}, address: e.address ?? {}, invoice_footer: { ...Object.fromEntries(localeCodes.value.map(l => [l, ''])), ...e.invoice_footer } }))
 }
 const regFields = computed(() => editing.value?.country_code === 'FR' ? ['siren', 'siret', 'rcs_city', 'vat_number', 'ape_code'] : ['ice', 'if', 'rc', 'patente', 'cnss'])
 async function saveEntity() {
@@ -118,7 +119,7 @@ const ossColor = (l: string) => (l === 'exceeded' ? 'error' : l === 'warning' ? 
         <UFormField v-for="f in regFields" :key="f" :label="t(`admin.shop.france.registration.${f}`)" :name="f"><UInput v-model="editing.registration[f]" dir="ltr" class="w-full" /></UFormField>
         <UFormField :label="t('shop.checkout.email')" name="email"><UInput v-model="editing.email" type="email" dir="ltr" class="w-full" /></UFormField>
         <UFormField :label="t('admin.shop.france.director')" name="director"><UInput v-model="editing.publication_director" class="w-full" /></UFormField>
-        <UFormField v-for="l in ['fr', 'en', 'ar']" :key="l" :label="`${t('admin.shop.france.footer')} (${l})`" :name="`footer-${l}`" class="sm:col-span-2"><UTextarea v-model="editing.invoice_footer[l]" :rows="2" class="w-full" /></UFormField>
+        <UFormField v-for="l in localeCodes" :key="l" :label="`${t('admin.shop.france.footer')} (${l})`" :name="`footer-${l}`" class="sm:col-span-2"><UTextarea v-model="editing.invoice_footer[l]" :rows="2" class="w-full" /></UFormField>
         <div class="flex gap-2 sm:col-span-2">
           <UButton type="submit" :label="t('common.save')" icon="i-lucide-save" />
           <UButton :label="t('common.cancel')" color="neutral" variant="ghost" @click="editing = null" />

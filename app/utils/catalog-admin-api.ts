@@ -8,8 +8,8 @@ import { categoriesApi } from '~/utils/shop-admin-api'
  */
 export type CatalogKind = 'stays' | 'activities' | 'packages' | 'extras'
 export const CATALOG_KINDS: CatalogKind[] = ['stays', 'activities', 'packages', 'extras']
-export const CATALOG_LOCALES = ['fr', 'en', 'ar'] as const
-export type CatalogLocale = typeof CATALOG_LOCALES[number]
+/** A language code; the editable ones come from the API (`useAdminLocales`). */
+export type CatalogLocale = string
 
 export interface CatalogTranslation {
   name: string
@@ -255,7 +255,8 @@ export function catalogAdminApi(http: ReturnType<typeof $fetch.create>) {
     list: (k: CatalogKind, query: Record<string, string | undefined> = {}) => http<{ data: CatalogRow[] }>(base(k), { query }),
     get: (k: CatalogKind, id: string) => http<CatalogProduct>(one(k, id)),
     create: (k: CatalogKind, body: ProductSave) => http<CatalogProduct>(base(k), { method: 'POST', body }),
-    save: (k: CatalogKind, id: string, body: ProductSave) => http<CatalogProduct>(one(k, id), { method: 'PATCH', body }),
+    /** `unpublish_locale`: languages to take offline when the change leaves them incomplete. */
+    save: (k: CatalogKind, id: string, body: ProductSave, query?: { unpublish_locale?: string }) => http<CatalogProduct>(one(k, id), { method: 'PATCH', body, query }),
     remove: (k: CatalogKind, id: string, confirm?: string) => http<null>(one(k, id), { method: 'DELETE', query: { confirm } }),
     duplicate: (k: CatalogKind, id: string) => http<{ id: string }>(`${one(k, id)}/duplicate`, { method: 'POST' }),
     setStatus: (k: CatalogKind, id: string, action: 'publish' | 'unpublish' | 'archive') => http<CatalogProduct>(`${one(k, id)}/${action}`, { method: 'POST' }),

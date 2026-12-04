@@ -19,6 +19,8 @@ export interface RelayPoint {
 }
 export type PaymentMethod = 'stripe' | 'cash_on_delivery' | 'pay_at_pickup' | 'bank_transfer'
 
+export type LegalPageKey = 'cgv' | 'notice' | 'privacy' | 'cookies' | 'withdrawal' | 'shipping'
+
 export interface ShopConfig {
   status: ShopStatus
   currency: string
@@ -42,7 +44,9 @@ export interface ShopConfig {
   terms_revision_id: string | null
   seller: { legal_name: string, legal_form: string, siren: string | null, address: string } | null
   /** Legal page slugs by key: cgv, notice, privacy, cookies, withdrawal, shipping. */
-  legal_pages: Partial<Record<'cgv' | 'notice' | 'privacy' | 'cookies' | 'withdrawal' | 'shipping', string>>
+  legal_pages: Partial<Record<LegalPageKey, string>>
+  /** Language of each legal page link (another one than the page's when not translated in it). */
+  legal_pages_locale?: Partial<Record<LegalPageKey, string>>
   consumer_mediator: { name?: string, url?: string } | null
   refund_deadline_days: number
   legal_guarantee_years: number

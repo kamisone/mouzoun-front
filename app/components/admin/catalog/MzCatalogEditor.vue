@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import type { CatalogKind, CatalogLocale, CatalogProduct, CatalogTranslation, Checklist, ItineraryStep, PackageItem, PriceRule, ProductSave, CatalogSlot } from '~/utils/catalog-admin-api'
-import { CATALOG_LOCALES, apiError } from '~/utils/catalog-admin-api'
-import { PUBLIC_SEGMENT, localeOfPath } from '~/utils/catalog'
+import { apiError } from '~/utils/catalog-admin-api'
+import type { LocaleStatus } from '~/utils/i18n-admin-api'
+import { PUBLIC_SEGMENT, localeOfPath, publicSegment } from '~/utils/catalog'
 
 /**
  * One editor for the four kinds guests book (stays, activities, packages, extras), configured
@@ -21,7 +22,9 @@ const canWrite = computed(() => can('products.write'))
 const canPrice = computed(() => can('pricing.write'))
 const canInventory = computed(() => can('inventory.write'))
 const isNew = computed(() => props.id === 'new')
-await loadRefs()
+const adminLocales = useAdminLocales()
+const { codes: localeCodes, defaultCode, isStrict } = adminLocales
+await Promise.all([loadRefs(), adminLocales.ensure()])
 
 // ---- Form ---------------------------------------------------------------------------------------
 const blankTr = (): CatalogTranslation => ({
@@ -71,7 +74,7 @@ function fresh(p: CatalogProduct | null): Form {
     cover_media_id: p?.cover_media_id ?? null,
     video_media_id: p?.video_media_id ?? null,
     gallery_media_ids: p?.gallery_media_ids ?? [],
-    translations: Object.fromEntries(CATALOG_LOCALES.map(l => [l, { ...blankTr(), ...(p?.translations[l] ?? {}) }])) as Record<CatalogLocale, CatalogTranslation>,
+    translations: Object.fromEntries([...new Set([...localeCodes.value, ...Object.keys(p?.translations ?? {})])].map(l => [l, { ...blankTr(), ...(p?.translations[l] ?? {}) }])) as Record<CatalogLocale, CatalogTranslation>,
     // The primary category first (the picker's order decides it).
     category_ids: p ? [...(p.primary_category_id ? [p.primary_category_id] : []), ...p.category_ids.filter(c => c !== p.primary_category_id)] : [],
     primary_category_id: p?.primary_category_id ?? null,
@@ -86,6 +89,8 @@ function fresh(p: CatalogProduct | null): Form {
     tax_ids: p?.tax_ids ?? [],
   }
 }
+/** The translation of `l` in the form (every editable language has one). */
+const trOf = (l: CatalogLocale): CatalogTranslation => (form.value.translations[l] ??= blankTr())
 const snapshot = () => JSON.stringify(form.value)
 const dirty = computed(() => snapshot() !== saved.value)
 
@@ -116,7 +121,13 @@ async function load() {
   await Promise.all(tasks)
   form.value = f
   saved.value = snapshot()
-  await refreshChecklist()
+  await Promise.all([refreshChecklist(), refreshStatus()])
+}
+
+// ---- Languages: status per language, publication in strict languages ------------------------
+const localeStatus = ref<LocaleStatus[] | null>(null)
+async function refreshStatus() {
+  localeStatus.value = isNew.value ? null : (await api.i18n.status('product', props.id).catch(() => null))?.data ?? null
 }
 
 const checklist = ref<Checklist | null>(null)
@@ -138,7 +149,8 @@ function body(): ProductSave {
   const out: ProductSave = {
     updated_at: before?.updated_at, sku: f.sku || null, booking_mode: f.booking_mode, is_featured: f.is_featured, place_id: f.place_id,
     cover_media_id: f.cover_media_id, video_media_id: f.video_media_id, gallery_media_ids: f.gallery_media_ids,
-    translations: f.translations, category_ids: f.category_ids, primary_category_id: f.category_ids[0] ?? null, tag_ids: f.tag_ids,
+    // Editable languages only (a language deactivated meanwhile would be refused).
+    translations: Object.fromEntries(Object.entries(f.translations).filter(([l]) => localeCodes.value.includes(l))), category_ids: f.category_ids, primary_category_id: f.category_ids[0] ?? null, tag_ids: f.tag_ids,
     amenity_ids: f.amenity_ids, related_ids: f.related_ids, extras: f.extras, details: f.details,
   }
   // The edited tabs go with the same save (only when they changed, and only with the right to).
@@ -151,9 +163,12 @@ function body(): ProductSave {
   }
   return out
 }
-async function save() {
+/** Strict languages a save would take below their required fields (confirmation first). */
+const wouldUnpublish = ref<{ locale: string, missing: { path: string, label: string }[] }[] | null>(null)
+async function save(unpublish?: string[]) {
   saving.value = true
   errors.value = {}
+  wouldUnpublish.value = null
   try {
     if (isNew.value) {
       const p = await api.catalog.create(props.kind, body())
@@ -162,7 +177,7 @@ async function save() {
       await navigateTo(`/admin/catalog/${props.kind}/${p.id}`, { replace: true })
       return
     }
-    const p = await api.catalog.save(props.kind, props.id, body())
+    const p = await api.catalog.save(props.kind, props.id, body(), unpublish?.length ? { unpublish_locale: unpublish.join(',') } : undefined)
     if (p.save_report?.slots?.kept_booked.length) toast.add({ title: t('admin.catalog.schedules.keptBooked', { n: p.save_report.slots.kept_booked.length }), color: 'warning' })
     toast.add({ title: t('admin.catalog.saved'), color: 'success' })
     await load()
@@ -170,6 +185,9 @@ async function save() {
   catch (e) {
     const er = apiError(e)
     if (er.code === 'stale') stale.value = true
+    else if (er.code === 'translation_would_be_incomplete') {
+      wouldUnpublish.value = (er.details?.locales ?? []) as unknown as typeof wouldUnpublish.value
+    }
     else if (er.code === 'invalid_fields') {
       errors.value = er.details?.fields ?? {}
       toast.add({ title: t('admin.catalog.errors.invalid_fields'), color: 'error' })
@@ -206,7 +224,7 @@ async function status(action: 'publish' | 'unpublish' | 'archive') {
   try {
     product.value = await api.catalog.setStatus(props.kind, props.id, action)
     toast.add({ title: t(`admin.catalog.statusDone.${action}`), color: 'success' })
-    await refreshChecklist()
+    await Promise.all([refreshChecklist(), refreshStatus()])
   }
   catch (e) {
     const er = apiError(e)
@@ -246,8 +264,43 @@ async function duplicate() {
 await load()
 
 // ---- Tabs ---------------------------------------------------------------------------------------
-const locale = ref<CatalogLocale>('fr')
-const missing = computed(() => CATALOG_LOCALES.filter(l => !form.value.translations[l].name.trim()))
+const route = useRoute()
+const locale = ref<CatalogLocale>(typeof route.query.locale === 'string' && localeCodes.value.includes(route.query.locale) ? route.query.locale : defaultCode.value)
+const missing = computed(() => localeCodes.value.filter(l => !form.value.translations[l]?.name.trim()))
+const contentTabs = ref<{ focus: (path: string) => void } | null>(null)
+// `?locale=de&focus=translations.de.short_description` (links of the Traductions screen).
+onMounted(() => {
+  const f = route.query.focus
+  if (typeof f === 'string') nextTick(() => setTimeout(() => contentTabs.value?.focus(f), 50))
+})
+/** The default language's texts, shown in the other tabs. */
+const reference = computed(() => {
+  const d = form.value.translations[defaultCode.value]
+  if (!d) return []
+  return [
+    { label: t('admin.catalog.fields.name'), value: d.name },
+    { label: t('admin.catalog.fields.subtitle'), value: d.subtitle ?? '' },
+    { label: t('admin.catalog.fields.shortDescription'), value: d.short_description ?? '' },
+    { label: t('admin.catalog.fields.description'), value: d.description ?? '', html: true },
+    { label: t('admin.catalog.fields.highlights'), value: d.highlights.join('\n') },
+    { label: t('admin.catalog.fields.included'), value: d.included.join('\n') },
+    { label: t('admin.catalog.fields.notIncluded'), value: d.not_included.join('\n') },
+    { label: t('admin.catalog.fields.whatToBring'), value: d.what_to_bring.join('\n') },
+    { label: t('admin.catalog.fields.requirements'), value: d.requirements ?? '' },
+    { label: t('admin.catalog.fields.importantInfo'), value: d.important_info ?? '' },
+  ]
+})
+/** "Copier depuis le français": structure and texts, for the editor to overwrite (slug made anew). */
+function copyFromDefault(l: string) {
+  const d = form.value.translations[defaultCode.value]
+  if (!d) return
+  form.value.translations[l] = {
+    ...JSON.parse(JSON.stringify(d)) as CatalogTranslation,
+    slug: '',
+    seo_title: form.value.translations[l]?.seo_title ?? '',
+    seo_description: form.value.translations[l]?.seo_description ?? '',
+  }
+}
 const slots = ref<CatalogSlot[]>([])
 const maxParticipants = ref<number | null>(null)
 const unitsOfStay = ref<Awaited<ReturnType<typeof api.catalog.units>>['data']>([])
@@ -274,7 +327,6 @@ const tabs = computed(() => {
     { label: t('admin.catalog.tabs.related'), slot: 'related' as const, value: 'related' },
   ]
 })
-const route = useRoute()
 const tab = computed({
   get: () => (typeof route.query.tab === 'string' ? route.query.tab : 'general'),
   set: v => navigateTo({ query: { ...route.query, tab: v } }, { replace: true }),
@@ -285,12 +337,12 @@ const ACC_KINDS = ['tent_pitch', 'campervan_pitch', 'caravan_pitch', 'furnished_
 const BOOKING_MODES = ['instant', 'on_request', 'not_bookable'] as const
 const onRequestForced = computed(() => props.kind === 'activities' && form.value.details.scheduling_mode === 'on_request')
 watch(onRequestForced, (forced) => { if (forced && form.value.booking_mode === 'instant') form.value.booking_mode = 'on_request' })
-const pathPrefix = (l: CatalogLocale) => `${l === 'fr' ? '' : `/${l}`}/${PUBLIC_SEGMENT[props.kind] ?? ''}`
-const title = computed(() => form.value.translations.fr.name || t(`admin.catalog.new.${props.kind}`))
+const pathPrefix = (l: CatalogLocale) => `${l === defaultCode.value ? '' : `/${l}`}/${publicSegment(props.kind, l) ?? ''}`
+const title = computed(() => form.value.translations[defaultCode.value]?.name || t(`admin.catalog.new.${props.kind}`))
 const breadcrumbs = computed(() => [{ label: t('admin.catalog.title') }, { label: t(`admin.catalog.nav.${props.kind}`), to: `/admin/catalog/${props.kind}` }, { label: title.value }])
 const textGen = useTranslationGenerate()
 const generateTexts = () => textGen.generate(
-  Object.fromEntries(['name', 'subtitle', 'short_description', 'requirements', 'important_info'].map(k => [k, String(form.value.translations.fr[k as keyof CatalogTranslation] ?? '')])),
+  Object.fromEntries(['name', 'subtitle', 'short_description', 'requirements', 'important_info'].map(k => [k, String(form.value.translations[defaultCode.value]?.[k as keyof CatalogTranslation] ?? '')])),
   form.value.translations as unknown as Record<string, Record<string, string>>,
 )
 const taxSuggestion = computed(() => (props.kind === 'stays' ? refs.value?.taxes.find(x => x.calc_type === 'fixed_per_person_per_night') : undefined))
@@ -307,13 +359,14 @@ function onAltSaved(id: string, alt: Partial<Record<CatalogLocale, string>>) {
 </script>
 
 <template>
-  <MzEditorShell :title="title" :breadcrumbs="breadcrumbs" :dirty="dirty" :saving="saving" :read-only="!canWrite" @save="save" @discard="discard">
+  <MzEditorShell :title="title" :breadcrumbs="breadcrumbs" :dirty="dirty" :saving="saving" :read-only="!canWrite" @save="save()" @discard="discard">
     <template #actions>
       <UButton v-if="product && PUBLIC_SEGMENT[props.kind] && product.paths.fr" :to="product.paths.fr" target="_blank" :label="t('admin.catalog.view')" icon="i-lucide-external-link" color="neutral" variant="ghost" />
       <UButton v-if="!isNew && canWrite" :label="t('admin.catalog.duplicate')" icon="i-lucide-copy" color="neutral" variant="outline" data-testid="duplicate" @click="duplicate" />
-      <UButton v-if="canWrite" :label="t('common.save')" icon="i-lucide-save" :loading="saving" data-testid="save-top" @click="save" />
+      <UButton v-if="canWrite" :label="t('common.save')" icon="i-lucide-save" :loading="saving" data-testid="save-top" @click="save()" />
     </template>
     <template #banner>
+      <MzUnpublishConfirm v-if="wouldUnpublish" :locales="wouldUnpublish" :busy="saving" @confirm="save(wouldUnpublish!.map(l => l.locale))" @cancel="wouldUnpublish = null" />
       <UAlert v-if="stale" color="warning" variant="soft" icon="i-lucide-refresh-cw" :title="t('admin.catalog.stale')" data-testid="stale">
         <template #actions><UButton :label="t('admin.catalog.reload')" size="sm" @click="reload" /></template>
       </UAlert>
@@ -332,32 +385,34 @@ function onAltSaved(id: string, alt: Partial<Record<CatalogLocale, string>>) {
         <div class="flex flex-col gap-4 pt-4">
           <div class="flex flex-wrap items-start justify-between gap-3">
             <p class="max-w-2xl text-small text-muted">{{ t('admin.catalog.generalIntro') }}</p>
-            <MzGenerateButton v-if="canWrite" :generating="textGen.generating.value" :error="textGen.error.value" :disabled="!form.translations.fr.name.trim()" @click="generateTexts" />
+            <MzGenerateButton v-if="canWrite" :generating="textGen.generating.value" :error="textGen.error.value" :disabled="!form.translations[defaultCode]?.name.trim()" @click="generateTexts" />
           </div>
-          <MzLocaleTabs v-model="locale" :missing="missing" :errors="errorLocales">
+          <MzLocaleTabs ref="contentTabs" v-model="locale" :missing="missing" :errors="errorLocales" :status="localeStatus" :reference="reference" @copy="copyFromDefault">
             <template #default="{ locale: l }">
               <div class="grid gap-4">
-                <UFormField :label="t('admin.catalog.fields.name')" :name="`name-${l}`" :required="l === 'fr'" :error="err(`translations.${l}.name`)">
-                  <UInput v-model="form.translations[l].name" class="w-full" :data-testid="`name-${l}`" />
+                <UFormField :label="t('admin.catalog.fields.name')" :name="`name-${l}`" :required="l === defaultCode || isStrict(l)" :error="err(`translations.${l}.name`)" data-i18n-field="name">
+                  <UInput v-model="trOf(l).name" class="w-full" :data-testid="`name-${l}`" />
                 </UFormField>
-                <UFormField :label="t('admin.catalog.fields.subtitle')" :name="`subtitle-${l}`">
-                  <UInput :model-value="form.translations[l].subtitle ?? ''" class="w-full" @update:model-value="v => (form.translations[l].subtitle = String(v))" />
+                <UFormField :label="t('admin.catalog.fields.subtitle')" :name="`subtitle-${l}`" data-i18n-field="subtitle">
+                  <UInput :model-value="trOf(l).subtitle ?? ''" class="w-full" @update:model-value="v => (trOf(l).subtitle = String(v))" />
                 </UFormField>
-                <UFormField :label="t('admin.catalog.fields.shortDescription')" :name="`short-${l}`" :required="l === 'fr'" :hint="`${(form.translations[l].short_description ?? '').length} / 300`">
-                  <UTextarea :model-value="form.translations[l].short_description ?? ''" :rows="2" class="w-full" :data-testid="`short-${l}`" @update:model-value="v => (form.translations[l].short_description = String(v))" />
+                <UFormField :label="t('admin.catalog.fields.shortDescription')" :name="`short-${l}`" :required="l === defaultCode || isStrict(l)" data-i18n-field="short_description" :hint="`${(trOf(l).short_description ?? '').length} / 300`">
+                  <UTextarea :model-value="trOf(l).short_description ?? ''" :rows="2" class="w-full" :data-testid="`short-${l}`" @update:model-value="v => (trOf(l).short_description = String(v))" />
                 </UFormField>
-                <MzRichTextField :model-value="form.translations[l].description ?? ''" :label="t('admin.catalog.fields.description')" @update:model-value="v => (form.translations[l].description = v ?? null)" />
-                <div class="grid gap-4 md:grid-cols-2">
-                  <MzStringList v-model="form.translations[l].highlights" :label="t('admin.catalog.fields.highlights')" />
-                  <MzStringList v-model="form.translations[l].included" :label="t('admin.catalog.fields.included')" />
-                  <MzStringList v-model="form.translations[l].not_included" :label="t('admin.catalog.fields.notIncluded')" />
-                  <MzStringList v-model="form.translations[l].what_to_bring" :label="t('admin.catalog.fields.whatToBring')" />
+                <div data-i18n-field="description">
+                  <MzRichTextField :model-value="trOf(l).description ?? ''" :label="t('admin.catalog.fields.description')" @update:model-value="v => (trOf(l).description = v ?? null)" />
                 </div>
-                <UFormField :label="t('admin.catalog.fields.requirements')" :name="`req-${l}`">
-                  <UTextarea :model-value="form.translations[l].requirements ?? ''" :rows="2" class="w-full" @update:model-value="v => (form.translations[l].requirements = String(v))" />
+                <div class="grid gap-4 md:grid-cols-2">
+                  <MzStringList v-model="trOf(l).highlights" :label="t('admin.catalog.fields.highlights')" data-i18n-field="highlights" />
+                  <MzStringList v-model="trOf(l).included" :label="t('admin.catalog.fields.included')" data-i18n-field="included" />
+                  <MzStringList v-model="trOf(l).not_included" :label="t('admin.catalog.fields.notIncluded')" data-i18n-field="not_included" />
+                  <MzStringList v-model="trOf(l).what_to_bring" :label="t('admin.catalog.fields.whatToBring')" data-i18n-field="what_to_bring" />
+                </div>
+                <UFormField :label="t('admin.catalog.fields.requirements')" :name="`req-${l}`" data-i18n-field="requirements">
+                  <UTextarea :model-value="trOf(l).requirements ?? ''" :rows="2" class="w-full" @update:model-value="v => (trOf(l).requirements = String(v))" />
                 </UFormField>
-                <UFormField :label="t('admin.catalog.fields.importantInfo')" :name="`info-${l}`">
-                  <UTextarea :model-value="form.translations[l].important_info ?? ''" :rows="2" class="w-full" @update:model-value="v => (form.translations[l].important_info = String(v))" />
+                <UFormField :label="t('admin.catalog.fields.importantInfo')" :name="`info-${l}`" data-i18n-field="important_info">
+                  <UTextarea :model-value="trOf(l).important_info ?? ''" :rows="2" class="w-full" @update:model-value="v => (trOf(l).important_info = String(v))" />
                 </UFormField>
               </div>
             </template>
@@ -500,9 +555,9 @@ function onAltSaved(id: string, alt: Partial<Record<CatalogLocale, string>>) {
 
       <template #seo>
         <div class="pt-4">
-          <MzLocaleTabs v-model="locale" :missing="missing" :errors="errorLocales">
+          <MzLocaleTabs v-model="locale" :missing="missing" :errors="errorLocales" :status="localeStatus">
             <template #default="{ locale: l }">
-              <MzSeoFields v-model="form.translations[l]" :locale="l" :saved-path="product?.paths[l]" :saved-slug="product?.translations[l]?.slug" :path-prefix="pathPrefix(l)" :errors="errors" />
+              <MzSeoFields :model-value="trOf(l)" :locale="l" :saved-path="product?.paths[l]" :saved-slug="product?.translations[l]?.slug" :path-prefix="pathPrefix(l)" :errors="errors" @update:model-value="v => Object.assign(trOf(l), v)" />
             </template>
           </MzLocaleTabs>
         </div>
@@ -525,6 +580,7 @@ function onAltSaved(id: string, alt: Partial<Record<CatalogLocale, string>>) {
 
     <template #aside>
       <MzPublishPanel v-if="product" :product="product" :checklist="checklist" :can-write="canWrite" :busy="busy" @publish="status('publish')" @unpublish="status('unpublish')" @archive="status('archive')" @delete="deleting = true" />
+      <MzLocalePublication v-if="product" :id="props.id" entity="product" :status="localeStatus" :can-write="canWrite" :live="product.status === 'published'" :dirty="dirty" @update:status="v => (localeStatus = v)" />
       <section class="flex flex-col gap-3 rounded-md border border-default p-4" :aria-label="t('admin.catalog.organisation')">
         <h2 class="font-medium">{{ t('admin.catalog.organisation') }}</h2>
         <UFormField v-if="props.kind !== 'extras'" :label="t('admin.catalog.bookingMode')" name="booking-mode">

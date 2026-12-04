@@ -14,7 +14,10 @@ const tab = ref('rates')
 const { data: shipping, refresh } = await useAsyncData('admin-shop-shipping', () => admin.shop.shipping.get())
 const { data: taxes, refresh: refreshTaxes } = await useAsyncData('admin-shop-taxes', () => admin.shop.taxes.list())
 const { data: locations, refresh: refreshLocations } = await useAsyncData('admin-shop-locations', () => admin.shop.locations.list())
-const LOCALES = ['fr', 'en', 'ar']
+const adminLocales = useAdminLocales()
+await adminLocales.ensure()
+const LOCALES = adminLocales.codes.value
+const DEFAULT = adminLocales.defaultCode.value
 
 // A generic edit dialog: `kind` picks the fields and the save call.
 const dialog = reactive<{ open: boolean, kind: string, id?: string, form: Json }>({ open: false, kind: '', form: {} })
@@ -87,7 +90,7 @@ const boolFields = computed(() => Object.keys(dialog.form).filter(k => typeof di
       <tbody v-if="tab === 'rates'">
         <tr v-for="r in shipping?.rates ?? []" :key="r.id" class="cursor-pointer border-t border-default hover:bg-elevated" @click="writable && edit('rate', r)">
           <td class="p-2 font-medium">
-            {{ r.translations.fr?.name ?? r.code }}
+            {{ r.translations[DEFAULT]?.name ?? r.code }}
             <UBadge v-if="r.is_placeholder" :color="seen.has(r.id) ? 'neutral' : 'warning'" variant="soft" size="sm" class="ms-2" :icon="seen.has(r.id) ? 'i-lucide-eye' : undefined" :label="t('admin.shop.shipping.placeholders.badge')" data-testid="placeholder-badge" />
             <span v-if="r.min_weight_grams !== null || r.max_weight_grams !== null" class="ms-2 text-muted" dir="ltr">{{ (r.min_weight_grams ?? 0) / 1000 }}–{{ (r.max_weight_grams ?? 0) / 1000 }} kg</span>
           </td><td class="p-2">{{ zoneName(r.zone_id) }} · {{ profileName(r.profile_id) }}</td>
@@ -112,7 +115,7 @@ const boolFields = computed(() => Object.keys(dialog.form).filter(k => typeof di
       </tbody>
       <tbody v-else>
         <tr v-for="l in locations?.data ?? []" :key="l.id" class="cursor-pointer border-t border-default hover:bg-elevated" @click="writable && edit('location', l)">
-          <td class="p-2 font-medium">{{ l.translations.fr?.name ?? l.code }}</td><td class="p-2">{{ l.is_pickup_point ? t('shop.checkout.fulfillment.pickupPoint') : '' }}</td><td class="p-2">{{ l.fulfills_online_orders ? t('admin.shop.shipping.online') : '' }}</td><td class="p-2">{{ l.is_active ? '' : t('admin.shop.promotions.inactive') }}</td>
+          <td class="p-2 font-medium">{{ l.translations[DEFAULT]?.name ?? l.code }}</td><td class="p-2">{{ l.is_pickup_point ? t('shop.checkout.fulfillment.pickupPoint') : '' }}</td><td class="p-2">{{ l.fulfills_online_orders ? t('admin.shop.shipping.online') : '' }}</td><td class="p-2">{{ l.is_active ? '' : t('admin.shop.promotions.inactive') }}</td>
         </tr>
       </tbody>
     </table>
@@ -125,7 +128,7 @@ const boolFields = computed(() => Object.keys(dialog.form).filter(k => typeof di
             <UFormField :label="t('admin.shop.shipping.kind')" name="kind"><USelect v-model="dialog.form.kind" :items="['flat', 'weight_based', 'price_based', 'free'].map(k => ({ value: k, label: t(`admin.shop.shipping.kinds.${k}`) }))" class="w-full" /></UFormField>
             <UFormField :label="t('admin.shop.orders.carrier')" name="carrier"><USelect v-model="dialog.form.carrier" :items="carrierOptions" class="w-full" /></UFormField>
           </template>
-          <UFormField v-for="k in textFields" :key="k" :label="t(`admin.shop.shipping.fields.${k.replace(/_(fr|en|ar)$/, '')}`) + (k.match(/_(fr|en|ar)$/) ? ` (${k.slice(-2)})` : '')" :name="k"><UInput v-model="dialog.form[k]" class="w-full" /></UFormField>
+          <UFormField v-for="k in textFields" :key="k" :label="t(`admin.shop.shipping.fields.${k.replace(/_([a-z]{2,3})$/, '')}`) + (k.match(/_([a-z]{2,3})$/) ? ` (${k.slice(-2)})` : '')" :name="k"><UInput v-model="dialog.form[k]" class="w-full" /></UFormField>
           <UFormField v-for="k in numberFields" :key="k" :label="t(`admin.shop.shipping.fields.${k}`)" :name="k"><UInputNumber v-model="dialog.form[k]" :step="['amount', 'per_kg', 'free_over', 'cod_fee', 'rate'].includes(k) ? 0.01 : 1" class="w-full" /></UFormField>
           <USwitch v-for="k in boolFields" :key="k" v-model="dialog.form[k]" :label="t(`admin.shop.shipping.fields.${k}`)" />
         </form>

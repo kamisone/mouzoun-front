@@ -6,6 +6,7 @@ import type { Json } from '~/utils/shop-admin-api'
 definePageMeta({ layout: 'admin', middleware: 'admin-auth', i18n: false, title: 'admin.shop.orders.newDraft' })
 
 const { t } = useI18n()
+const { codes: localeCodes } = useAdminLocales()
 const admin = useAdminApi()
 const { act } = useShopAdmin()
 const { data: grid } = await useAsyncData('admin-shop-draft-variants', () => admin.shop.inventory.grid({ per_page: 100 }))
@@ -46,7 +47,7 @@ async function create() {
         <template #header><h2 class="font-medium">{{ t('admin.shop.orders.customer') }}</h2></template>
         <div class="grid gap-4 sm:grid-cols-2">
           <UFormField :label="t('admin.shop.orders.channel')" name="channel"><USelect v-model="form.channel" :items="['phone', 'whatsapp', 'camp_pos', 'admin'].map(c => ({ value: c, label: t(`admin.shop.channels.${c}`) }))" class="w-full" /></UFormField>
-          <UFormField :label="t('admin.shop.drafts.language')" name="locale"><USelect v-model="form.locale" :items="['fr', 'en', 'ar']" class="w-full" /></UFormField>
+          <UFormField :label="t('admin.shop.drafts.language')" name="locale"><USelect v-model="form.locale" :items="localeCodes" class="w-full" /></UFormField>
           <UFormField :label="t('shop.checkout.email')" name="email" required><UInput v-model="form.email" type="email" class="w-full" /></UFormField>
           <UFormField :label="t('shop.checkout.phone')" name="phone"><UInput v-model="form.phone" type="tel" dir="ltr" class="w-full" /></UFormField>
           <UFormField :label="t('shop.checkout.firstName')" name="first_name"><UInput v-model="form.first_name" class="w-full" /></UFormField>

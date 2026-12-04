@@ -8,6 +8,7 @@ import {
   formatMoney,
   parseMoneyToCents,
   pickLocalized,
+  setIntlLocales,
 } from '../../app/utils/i18n-format'
 
 // Intl output uses special spaces: normalise them to compare readable strings.
@@ -108,5 +109,38 @@ describe('pickLocalized (API translations, field-by-field fallback)', () => {
     expect(pickLocalized<T, 'name'>({ en: { name: 'Only English' } }, 'name', 'ar')).toBe('Only English')
     expect(pickLocalized<T, 'name'>({}, 'name', 'fr')).toBeUndefined()
     expect(pickLocalized<T, 'name'>(null, 'name', 'fr')).toBeUndefined()
+  })
+})
+
+describe('Spanish and German (Intl tags from the API: es-ES, de-DE)', () => {
+  // As plugins/public-locales.ts sets them from `locales.intl_locale`.
+  setIntlLocales({ es: 'es-ES', de: 'de-DE' })
+
+  it('prices: Intl decides the grouping and the symbol position', () => {
+    expect(plain(formatMoney(125050, 'EUR', 'de'))).toBe('1.250,50 €')
+    expect(plain(formatMoney(125050, 'EUR', 'es'))).toBe('1250,50 €')
+    expect(plain(formatMoney(1250050, 'EUR', 'es'))).toBe('12.500,50 €')
+    expect(plain(formatMoney(12000, 'EUR', 'de', { trimZeroCents: true }))).toBe('120 €')
+  })
+
+  it('dates, ranges and 24-hour times', () => {
+    expect(formatDate('2027-03-12', 'de')).toBe('12. März 2027')
+    expect(formatDate('2027-03-12', 'es')).toBe('12 de marzo de 2027')
+    expect(plain(formatDateRange('2027-03-12', '2027-03-15', 'de'))).toBe('12.–15. März 2027')
+    expect(plain(formatDateRange('2027-03-12', '2027-03-15', 'es'))).toBe('12–15 de marzo de 2027')
+    // 18:30 at the camp (UTC+0 since 2026-09-20).
+    expect(formatTime('2027-03-12T18:30:00Z', 'de')).toBe('18:30')
+    expect(formatTime('2027-03-12T18:30:00Z', 'es')).toBe('18:30')
+  })
+
+  it('weeks start on Monday', () => {
+    for (const tag of ['es-ES', 'de-DE']) {
+      const l = new Intl.Locale(tag) as Intl.Locale & { getWeekInfo?: () => { firstDay: number }, weekInfo?: { firstDay: number } }
+      expect((l.getWeekInfo?.() ?? l.weekInfo)?.firstDay).toBe(1)
+    }
+  })
+
+  it('a language not listed yet formats with its own code', () => {
+    expect(plain(formatMoney(100, 'EUR', 'it'))).toBe('1,00 €')
   })
 })

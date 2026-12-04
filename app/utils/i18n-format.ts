@@ -3,8 +3,17 @@
  * current locale). Prices are integer cents, as stored by the API.
  */
 
-/** App locale → BCP 47 locale used by Intl (Moroccan Arabic conventions, Western digits). */
+/**
+ * App locale → BCP 47 locale used by Intl, from the API (`locales.intl_locale`, set by
+ * plugins/public-locales.ts). Until then, and for a language not listed, the code itself.
+ * The initial values are the ones the API ships for fr, en and ar (Moroccan Arabic conventions,
+ * Western digits), so formatting is the same before the list arrives (unit tests, admin).
+ */
 export const INTL_LOCALES: Record<string, string> = { fr: 'fr-FR', en: 'en-GB', ar: 'ar-MA' }
+
+export function setIntlLocales(map: Record<string, string>) {
+  Object.assign(INTL_LOCALES, map)
+}
 
 export function intlLocale(locale: string): string {
   return INTL_LOCALES[locale] ?? locale

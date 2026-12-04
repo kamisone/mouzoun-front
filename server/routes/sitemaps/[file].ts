@@ -1,2 +1,2 @@
-/** One sitemap file (`pages.xml`, `activities-2.xml`...), built by the API. */
-export default defineEventHandler(event => proxySitemap(event, `/v1/seo/sitemaps/${encodeURIComponent(getRouterParam(event, 'file') ?? '')}`))
+/** Former per-type files (`/sitemaps/pages.xml`): the files are now per language, listed in the index. */
+export default defineEventHandler(event => sendRedirect(event, '/sitemap.xml', 301))

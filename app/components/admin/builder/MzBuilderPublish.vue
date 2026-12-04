@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { LocaleStatus } from '~/utils/i18n-admin-api'
 import type { PublishCheck } from '~/utils/page-types'
 import type { Builder } from '~/composables/useBuilder'
 import { fromCampLocal } from '~/utils/camp-datetime'
@@ -20,12 +21,22 @@ const mode = ref<'now' | 'schedule'>('now')
 const when = ref('')
 const note = ref('')
 const busy = ref(false)
+/** Strict languages (es, de): state of the draft in each, and the ones this publication keeps live. */
+const localeStatus = ref<LocaleStatus[]>([])
+const chosen = ref<string[]>([])
+const strictStatus = computed(() => localeStatus.value.filter(s => s.strict))
+const { byCode } = useAdminLocales()
+const langName = (code: string) => byCode(code)?.native_name ?? code
 
 watch(open, async (o) => {
   if (!o) return
   check.value = null
   await b.flush()
-  check.value = await api.pages.publishCheck(props.pageId)
+  const [c, st] = await Promise.all([api.pages.publishCheck(props.pageId), api.i18n.status('page', props.pageId).catch(() => null)])
+  check.value = c
+  localeStatus.value = st?.data ?? []
+  // Live languages stay live when still complete; complete new ones are offered unticked.
+  chosen.value = strictStatus.value.filter(s => s.published && s.complete).map(s => s.locale)
 })
 
 const blockOf = (path: string) => b.blocks.value[Number(path.split('/')[2])]
@@ -38,7 +49,7 @@ async function publish() {
   busy.value = true
   try {
     const at = mode.value === 'schedule' ? fromCampLocal(when.value) : null
-    const { revision } = await api.pages.publish(props.pageId, { publish_at: at, note: note.value || null })
+    const { revision } = await api.pages.publish(props.pageId, { publish_at: at, note: note.value || null, locales: chosen.value })
     toast.add({
       title: revision.status === 'scheduled' ? t('admin.builder.publish.scheduled', { n: revision.revision_number }) : t('admin.builder.publish.done', { n: revision.revision_number }),
       color: 'success',
@@ -49,8 +60,9 @@ async function publish() {
     emit('published')
   }
   catch (e) {
-    const err = e as { data?: { error?: { details?: { errors?: PublishCheck['errors'] } } } }
+    const err = e as { data?: { error?: { code?: string, details?: { errors?: PublishCheck['errors'] } } } }
     if (err.data?.error?.details?.errors && check.value) check.value = { ...check.value, errors: err.data.error.details.errors }
+    else if (err.data?.error?.code === 'translation_incomplete') toast.add({ title: t('admin.i18n.errors.translation_incomplete'), color: 'error' })
     else toast.add({ title: t('admin.builder.publish.failed'), color: 'error' })
   }
   finally {
@@ -91,6 +103,32 @@ async function publish() {
             <li v-if="!check.diff.page_type && !check.diff.added.length && !check.diff.changed.length && !check.diff.removed.length && !check.diff.moved" class="text-muted">{{ t('admin.builder.publish.noChange') }}</li>
           </ul>
         </section>
+        <fieldset v-if="strictStatus.length" class="flex flex-col gap-2" data-testid="publish-locales">
+          <legend class="mb-1 text-small font-medium">{{ t('admin.i18n.publishLanguages') }}</legend>
+          <p class="text-caption text-muted">{{ t('admin.i18n.publishLanguagesHint') }}</p>
+          <div v-for="s in strictStatus" :key="s.locale" class="flex flex-col gap-1">
+            <UCheckbox
+              :model-value="chosen.includes(s.locale)"
+              :disabled="!s.complete"
+              :label="langName(s.locale)"
+              :data-testid="`publish-locale-${s.locale}`"
+              @update:model-value="v => (chosen = v ? [...chosen, s.locale] : chosen.filter(c => c !== s.locale))"
+            >
+              <template #description>
+                <span v-if="!s.complete" class="text-error">{{ t('admin.i18n.missingCount', { n: s.missing.length }, s.missing.length) }}<template v-if="s.published"> · {{ t('admin.i18n.wasLiveIncomplete') }}</template></span>
+                <span v-else-if="s.published">{{ t('admin.i18n.alreadyPublished') }}</span>
+                <span v-else>{{ t('admin.i18n.complete') }}</span>
+              </template>
+            </UCheckbox>
+            <ul v-if="!s.complete" class="ms-6 text-caption text-muted">
+              <li v-for="m in s.missing.slice(0, 5)" :key="m.path">
+                <button v-if="m.path.startsWith('/blocks/')" type="button" class="underline-offset-2 hover:underline" @click="goTo(m.path)">{{ m.label }}</button>
+                <span v-else>{{ m.label }}</span>
+              </li>
+              <li v-if="s.missing.length > 5">…</li>
+            </ul>
+          </div>
+        </fieldset>
         <URadioGroup v-model="mode" :items="[{ label: t('admin.builder.publish.now'), value: 'now' }, { label: t('admin.builder.publish.schedule'), value: 'schedule' }]" orientation="horizontal" />
         <UFormField v-if="mode === 'schedule'" :label="t('admin.builder.publish.when')" :hint="t('admin.builder.schedule.timezone')" required>
           <UInput v-model="when" type="datetime-local" />

@@ -37,10 +37,10 @@ const emit = defineEmits<{
 }>()
 const collapsed = defineModel<string[]>('collapsed', { default: () => [] })
 const { t } = useI18n()
-const LOCALES = ['fr', 'en', 'ar'] as const
+const { codes: LOCALES, defaultCode } = useAdminLocales()
 
-const name = (r: AdminCategoryRow) => r.translations.fr?.name ?? Object.values(r.translations)[0]?.name ?? '—'
-const missing = (r: AdminCategoryRow) => LOCALES.filter(l => !r.translations[l]?.name)
+const name = (r: AdminCategoryRow) => r.translations[defaultCode.value]?.name ?? Object.values(r.translations)[0]?.name ?? '—'
+const missing = (r: AdminCategoryRow) => LOCALES.value.filter(l => !r.translations[l]?.name)
 
 // ---- Filtering: matches plus their ancestors, opened ------------------------------------------
 const matches = computed(() => {

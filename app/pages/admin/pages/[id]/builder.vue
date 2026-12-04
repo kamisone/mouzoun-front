@@ -7,7 +7,8 @@ import type { BlockDraft } from '~/utils/page-types'
  * publishing (now or scheduled) needs `content.publish`.
  */
 definePageMeta({ layout: 'admin', middleware: 'admin-auth', i18n: false, title: 'admin.builder.title' })
-const { t, locales } = useI18n()
+const { t } = useI18n()
+const { active: locales, defaultCode } = useAdminLocales()
 const route = useRoute()
 const api = useAdminApi()
 const pageId = String(route.params.id)
@@ -16,8 +17,15 @@ const { tree, blocks, selected, selectedBlock, saving, dirty, conflict, errors, 
 await builder.load()
 
 const device = ref<'desktop' | 'tablet' | 'mobile'>('desktop')
-const previewLocale = ref<string>('fr')
+const previewLocale = ref<string>(typeof route.query.locale === 'string' ? route.query.locale : defaultCode.value)
 provide('builder-locale', previewLocale)
+// The draft's state in each language (section badges "manquant en de"), after each save.
+const pageLocaleStatus = ref<import('~/utils/i18n-admin-api').LocaleStatus[]>([])
+async function refreshLocaleStatus() {
+  pageLocaleStatus.value = (await api.i18n.status('page', pageId).catch(() => null))?.data ?? []
+}
+provide('builder-locale-status', pageLocaleStatus)
+watch(builder.version, () => refreshLocaleStatus(), { immediate: true })
 // Legal pages offer "Insert company field" in the text editor (tokens filled from the data).
 provide('builder-page-type', computed(() => tree.value?.page.page_type))
 const token = ref<string | null>(null)

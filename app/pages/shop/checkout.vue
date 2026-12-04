@@ -10,7 +10,7 @@ import { type CheckoutForm, newIdempotencyKey, validateCheckout } from '~/utils/
  * the revision shown is recorded). The button says that ordering obliges to pay (French law).
  * Submitting sends one idempotency key per attempt, then goes to Stripe or the order page.
  */
-definePageMeta({ i18n: { paths: { fr: '/boutique/checkout', en: '/shop/checkout', ar: '/boutique/checkout' } } })
+definePageMeta({ i18n: { paths: { fr: '/boutique/checkout', en: '/shop/checkout', ar: '/boutique/checkout', es: '/tienda/checkout', de: '/shop/checkout' } } })
 
 const { t } = useI18n()
 const api = useShopApi()
@@ -54,8 +54,9 @@ const methods = computed(() => [
   ...(offered.value.includes('stay_delivery') && config.value?.stay_delivery_enabled ? [{ value: 'stay_delivery', label: t('shop.checkout.fulfillment.stay_delivery'), description: t('shop.checkout.fulfillment.stayHint') }] : []),
 ])
 const ships = computed(() => form.method === 'shipping' || form.method === 'relay_point')
-const termsPath = computed(() => config.value?.legal_pages.cgv ? localePath(`/${config.value.legal_pages.cgv}`) : localePath('/legal/terms'))
-const withdrawalPath = computed(() => config.value?.legal_pages.withdrawal ? localePath(`/${config.value.legal_pages.withdrawal}`) : null)
+const legalLink = useLegalLink()
+const termsPath = computed(() => legalLink('cgv')?.to ?? localePath('/legal/terms'))
+const withdrawalPath = computed(() => legalLink('withdrawal')?.to ?? null)
 const buttonLabel = computed(() => config.value?.checkout_button_label || t('shop.checkout.obligationButton'))
 const deliveryRecap = computed(() => {
   if (form.method === 'relay_point' && cart.value?.relay_point) return `${t('shop.checkout.fulfillment.relay_point')} · ${cart.value.relay_point.name}, ${cart.value.relay_point.city}`

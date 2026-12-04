@@ -8,7 +8,6 @@ import type { Json } from '~/utils/shop-admin-api'
  */
 definePageMeta({ layout: 'admin', middleware: 'admin-auth', i18n: false, title: 'admin.shop.nav.products' })
 
-const LOCALES = ['fr', 'en', 'ar'] as const
 const ALLERGENS = ['gluten', 'crustaceans', 'eggs', 'fish', 'peanuts', 'soybeans', 'milk', 'nuts', 'celery', 'mustard', 'sesame', 'sulphites', 'lupin', 'molluscs']
 const { t } = useI18n()
 const route = useRoute()
@@ -18,6 +17,13 @@ const { can, act } = useShopAdmin()
 const isNew = route.params.id === 'new'
 const id = ref(isNew ? '' : String(route.params.id))
 const readOnly = computed(() => !can('shop.catalog'))
+// Editable languages (Admin › Langues), the default one first.
+const adminLocales = useAdminLocales()
+await adminLocales.ensure()
+const LOCALES = adminLocales.codes.value
+const DEFAULT = adminLocales.defaultCode.value
+const dirOf = adminLocales.dir
+const blankNames = () => Object.fromEntries(LOCALES.map(l => [l, '']))
 
 const blankTr = () => ({ name: '', slug: '', subtitle: '', short_description: '', description: '', seo_title: '', seo_description: '' })
 const blankShopTr = () => ({ ingredients: '', storage_instructions: '', usage_tips: '', origin_story: '', producer_name: '', legal_notice: '' })
@@ -45,12 +51,19 @@ async function load() {
     shop: { ...p.shop, translations: Object.fromEntries(LOCALES.map(l => [l, { ...blankShopTr(), ...(p.shop.translations[l] ?? {}) }])) },
   }
   options.value = p.options.map((o: Json) => ({
-    attribute_id: o.attribute_id ?? null, code: o.code, names: { fr: '', en: '', ar: '', ...o.names }, display_type: o.display_type ?? 'button', default_value: o.default_value ?? 'none',
-    values: o.values.map((v: Json) => ({ variation_value_id: v.variation_value_id ?? null, code: v.code, labels: { fr: '', en: '', ar: '', ...v.labels }, swatch_media_id: v.swatch_media_id ?? undefined,
+    attribute_id: o.attribute_id ?? null, code: o.code, names: { ...blankNames(), ...o.names }, display_type: o.display_type ?? 'button', default_value: o.default_value ?? 'none',
+    values: o.values.map((v: Json) => ({ variation_value_id: v.variation_value_id ?? null, code: v.code, labels: { ...blankNames(), ...v.labels }, swatch_media_id: v.swatch_media_id ?? undefined,
                                          swatch_color: v.swatch_color ?? '', adjustment: v.price_adjustment_minor != null ? v.price_adjustment_minor / 100 : null })),
   }))
   variants.value = p.variants.map((v: Json) => ({ ...v, price: v.price_minor / 100, compare: v.compare_at_price_minor ? v.compare_at_price_minor / 100 : null, cost: v.cost_minor ? v.cost_minor / 100 : null }))
+  await refreshStatus()
 }
+// Status per language (markers, "Langues" block).
+const localeStatus = ref<import('~/utils/i18n-admin-api').LocaleStatus[] | null>(null)
+async function refreshStatus() {
+  localeStatus.value = id.value ? (await admin.i18n.status('product', id.value).catch(() => null))?.data ?? null : null
+}
+const statusOf = (l: string) => localeStatus.value?.find(s => s.locale === l)
 await load()
 /** Gift box VAT split: share of food (reduced rate), the rest at the standard rate. */
 const foodShare = computed({
@@ -76,9 +89,9 @@ const foodGen = useTranslationGenerate()
 const seoGen = useTranslationGenerate()
 const FOOD_FIELDS = ['ingredients', 'storage_instructions', 'usage_tips', 'origin_story', 'producer_name', 'legal_notice'] as const
 const pick = (o: Json, keys: readonly string[]) => Object.fromEntries(keys.map(k => [k, o[k] ?? '']))
-const generateTexts = () => textGen.generate(pick(form.value.translations.fr, ['name', 'subtitle', 'short_description', 'description']), form.value.translations)
-const generateFood = () => foodGen.generate(pick(form.value.shop.translations.fr, FOOD_FIELDS), form.value.shop.translations)
-const generateSeo = () => seoGen.generate(pick(form.value.translations.fr, ['seo_title', 'seo_description']), form.value.translations)
+const generateTexts = () => textGen.generate(pick(form.value.translations[DEFAULT], ['name', 'subtitle', 'short_description', 'description']), form.value.translations)
+const generateFood = () => foodGen.generate(pick(form.value.shop.translations[DEFAULT], FOOD_FIELDS), form.value.shop.translations)
+const generateSeo = () => seoGen.generate(pick(form.value.translations[DEFAULT], ['seo_title', 'seo_description']), form.value.translations)
 
 const nutritionText = ref('')
 watchEffect(() => { nutritionText.value = Object.entries(form.value.shop.nutrition ?? {}).map(([k, v]) => `${k}: ${v}`).join('\n') })
@@ -87,9 +100,26 @@ function body() {
   return { ...form.value, shop: { ...form.value.shop, nutrition: Object.keys(nutrition).length ? nutrition : null }, variant: isNew ? { ...form.value.variant, price_minor: Math.round(Number(form.value.variant.price_minor) * 100) } : undefined }
 }
 const saving = ref(false)
-async function save() {
+/** Strict languages the save would take below their required fields (confirmation first). */
+const wouldUnpublish = ref<{ locale: string, missing: { path: string, label: string }[] }[] | null>(null)
+async function save(unpublish?: string[]) {
   saving.value = true
-  const out = await act(() => (id.value ? admin.shop.products.update(id.value, body()) : admin.shop.products.create(body())), t('admin.shop.products.saved'))
+  wouldUnpublish.value = null
+  const query = unpublish?.length ? { unpublish_locale: unpublish.join(',') } : undefined
+  const out = await act(async () => {
+    try {
+      return await (id.value ? admin.shop.products.update(id.value, body(), query) : admin.shop.products.create(body()))
+    }
+    catch (e) {
+      const err = (e as { data?: { error?: { code?: string, details?: { locales?: typeof wouldUnpublish.value } } } }).data?.error
+      if (err?.code === 'translation_would_be_incomplete') {
+        wouldUnpublish.value = err.details?.locales ?? []
+        return undefined
+      }
+      throw e
+    }
+  })
+  if (out) useToast().add({ title: t('admin.shop.products.saved'), color: 'success' })
   saving.value = false
   if (out && !id.value) {
     await navigateTo(`/admin/shop/products/${out.id}`)
@@ -100,8 +130,8 @@ async function save() {
 
 // Options and variants.
 const gen = reactive({ price: 10, weight: 500, prefix: '', reprice: false })
-const blankValue = () => ({ variation_value_id: null, code: '', labels: { fr: '', en: '', ar: '' }, swatch_media_id: undefined, swatch_color: '', adjustment: null })
-const addOption = () => options.value.push({ attribute_id: null, code: '', names: { fr: '', en: '', ar: '' }, display_type: 'button', default_value: 'none', values: [blankValue()] })
+const blankValue = () => ({ variation_value_id: null, code: '', labels: blankNames(), swatch_media_id: undefined, swatch_color: '', adjustment: null })
+const addOption = () => options.value.push({ attribute_id: null, code: '', names: blankNames(), display_type: 'button', default_value: 'none', values: [blankValue()] })
 
 // Variation library (vitecamio's variant attributes): link a shared variation, pick its values.
 const { data: library } = await useAsyncData('admin-shop-variations', () => admin.shop.variations.list())
@@ -110,14 +140,14 @@ const linkable = computed(() => (library.value?.data ?? [])
   .filter(a => a.is_active && !options.value.some(o => o.attribute_id === a.id))
   // Variations of the product's categories (or of none) first.
   .sort((a, b) => Number(!!a.category_id && !form.value.category_ids.includes(a.category_id)) - Number(!!b.category_id && !form.value.category_ids.includes(b.category_id)))
-  .map(a => ({ value: a.id as string, label: `${a.names.fr ?? a.code}${a.admin_label ? ` (${a.admin_label})` : ''}` })))
+  .map(a => ({ value: a.id as string, label: `${a.names[DEFAULT] ?? a.code}${a.admin_label ? ` (${a.admin_label})` : ''}` })))
 const toLink = ref<string | undefined>(undefined)
-const fromLibrary = (v: Json) => ({ variation_value_id: v.id, code: v.code, labels: { fr: '', en: '', ar: '', ...v.labels }, swatch_media_id: undefined, swatch_color: v.swatch_color ?? '',
+const fromLibrary = (v: Json) => ({ variation_value_id: v.id, code: v.code, labels: { ...blankNames(), ...v.labels }, swatch_media_id: undefined, swatch_color: v.swatch_color ?? '',
                                             adjustment: v.price_adjustment_minor != null ? v.price_adjustment_minor / 100 : null })
 function linkVariation() {
   const a = libraryOf(toLink.value ?? null)
   if (!a || options.value.length >= 3) return
-  options.value.push({ attribute_id: a.id, code: a.code, names: { fr: '', en: '', ar: '', ...a.names }, display_type: a.display_type, default_value: 'none',
+  options.value.push({ attribute_id: a.id, code: a.code, names: { ...blankNames(), ...a.names }, display_type: a.display_type, default_value: 'none',
                        values: a.values.filter((v: Json) => v.is_active).map((v: Json) => fromLibrary(v)) })
   toLink.value = undefined
 }
@@ -135,7 +165,7 @@ function toggleValue(o: Json, v: Json) {
     o.values = [...o.values, fromLibrary(v)].sort((a: Json, b: Json) => order.indexOf(a.variation_value_id) - order.indexOf(b.variation_value_id))
   }
 }
-const defaultItems = (o: Json) => [{ value: 'none', label: t('admin.shop.variations.none') }, ...o.values.filter((v: Json) => v.code).map((v: Json) => ({ value: v.code, label: v.labels.fr || v.code }))]
+const defaultItems = (o: Json) => [{ value: 'none', label: t('admin.shop.variations.none') }, ...o.values.filter((v: Json) => v.code).map((v: Json) => ({ value: v.code, label: v.labels[DEFAULT] || v.code }))]
 const adjustmentLabel = (euros: number | null) => euros ? `${euros > 0 ? '+' : '−'}${money(Math.round(Math.abs(euros) * 100))}` : ''
 
 // Option names and value labels of the product's own options: flattened to `o0`, `o0v1`... for
@@ -146,12 +176,12 @@ async function generateOptions() {
   const target: Record<string, Record<string, string>> = Object.fromEntries(LOCALES.map(l => [l, {}]))
   options.value.forEach((o, i) => {
     if (o.attribute_id) return
-    source[`o${i}`] = o.names.fr
-    o.values.forEach((v: Json, j: number) => { source[`o${i}v${j}`] = v.labels.fr })
+    source[`o${i}`] = o.names[DEFAULT]
+    o.values.forEach((v: Json, j: number) => { source[`o${i}v${j}`] = v.labels[DEFAULT] })
   })
   await optionGen.generate(source, target)
   for (const l of LOCALES) {
-    if (l === 'fr') continue
+    if (l === DEFAULT) continue
     for (const [k, value] of Object.entries(target[l]!)) {
       const [, i, j] = k.match(/^o(\d+)(?:v(\d+))?$/) ?? []
       const o = options.value[Number(i)]
@@ -211,12 +241,14 @@ const tabs = computed(() => [
 
 <template>
   <div class="flex flex-col gap-6">
-    <MzPageHeader :title="form.translations.fr.name || t('admin.shop.products.new')" :breadcrumbs="[{ label: t('admin.shop.nav.products'), to: '/admin/shop/products' }, { label: form.translations.fr.name || t('admin.shop.products.new') }]">
+    <MzPageHeader :title="form.translations[DEFAULT].name || t('admin.shop.products.new')" :breadcrumbs="[{ label: t('admin.shop.nav.products'), to: '/admin/shop/products' }, { label: form.translations[DEFAULT].name || t('admin.shop.products.new') }]">
       <template #actions>
         <UButton v-if="id && !readOnly" :label="t('admin.shop.products.duplicate')" icon="i-lucide-copy" color="neutral" variant="outline" @click="duplicate" />
-        <UButton v-if="!readOnly" :label="t('common.save')" icon="i-lucide-save" :loading="saving" data-testid="save-product" @click="save" />
+        <UButton v-if="!readOnly" :label="t('common.save')" icon="i-lucide-save" :loading="saving" data-testid="save-product" @click="save()" />
       </template>
     </MzPageHeader>
+    <MzUnpublishConfirm v-if="wouldUnpublish" :locales="wouldUnpublish" :busy="saving" @confirm="save(wouldUnpublish!.map(l => l.locale))" @cancel="wouldUnpublish = null" />
+    <MzLocalePublication v-if="id && product" :id="id" entity="product" :status="localeStatus" :can-write="!readOnly" :live="form.status === 'published' && product.status === 'published'" @update:status="v => (localeStatus = v)" />
     <section v-if="usages?.usages.length" class="flex flex-wrap items-center gap-2 text-small" data-testid="product-used-in">
       <span class="text-muted">{{ t('admin.shop.products.usedIn') }}</span>
       <UButton
@@ -253,11 +285,16 @@ v-for="u in usages.usages" :key="u.block_id" :to="u.page_id ? `/admin/pages/${u.
         <template #translations>
           <div class="flex flex-wrap items-start justify-between gap-3 pt-4">
             <p class="max-w-2xl text-small text-muted">{{ t('admin.translate.intro') }}</p>
-            <MzGenerateButton :generating="textGen.generating.value" :error="textGen.error.value" :disabled="!form.translations.fr.name?.trim()" @click="generateTexts" />
+            <MzGenerateButton :generating="textGen.generating.value" :error="textGen.error.value" :disabled="!form.translations[DEFAULT].name?.trim()" @click="generateTexts" />
           </div>
           <div class="grid gap-6 pt-4 lg:grid-cols-3">
-            <div v-for="l in LOCALES" :key="l" class="flex flex-col gap-3" :dir="l === 'ar' ? 'rtl' : 'ltr'">
-              <p class="font-medium uppercase">{{ l }} <UBadge v-if="missing(l)" color="warning" variant="soft" size="sm" :label="t('admin.shop.products.missing')" /></p>
+            <div v-for="l in LOCALES" :key="l" class="flex flex-col gap-3" :dir="dirOf(l)">
+              <p class="font-medium uppercase">
+                {{ l }}
+                <UBadge v-if="statusOf(l) && !statusOf(l)!.complete" :color="statusOf(l)!.strict ? 'error' : 'neutral'" variant="soft" size="sm" :label="t('admin.i18n.missingCount', { n: statusOf(l)!.missing.length }, statusOf(l)!.missing.length)" :title="statusOf(l)!.missing.map(m => m.label).join(', ')" />
+                <UBadge v-else-if="!statusOf(l) && missing(l)" color="warning" variant="soft" size="sm" :label="t('admin.shop.products.missing')" />
+                <UBadge v-else-if="statusOf(l)?.strict" :color="statusOf(l)!.published ? 'success' : 'neutral'" variant="soft" size="sm" :label="statusOf(l)!.published ? t('admin.i18n.published') : t('admin.i18n.unpublished')" />
+              </p>
               <UFormField :label="t('admin.shop.products.name')" :name="`name-${l}`"><UInput v-model="form.translations[l].name" class="w-full" /></UFormField>
               <UFormField :label="t('admin.shop.products.slug')" :name="`slug-${l}`" :help="product?.translations?.[l]?.slug && form.translations[l].slug !== product.translations[l].slug ? t('admin.shop.categories.slugRedirect') : undefined"><UInput v-model="form.translations[l].slug" class="w-full" dir="ltr" /></UFormField>
               <UFormField :label="t('admin.shop.products.subtitle')" :name="`subtitle-${l}`"><UInput v-model="form.translations[l].subtitle" class="w-full" /></UFormField>
@@ -284,7 +321,7 @@ v-for="u in usages.usages" :key="u.block_id" :to="u.page_id ? `/admin/pages/${u.
                 <template v-if="o.attribute_id">
                   <div class="flex flex-wrap items-center gap-2">
                     <UBadge color="primary" variant="soft" icon="i-lucide-library" :label="t('admin.shop.variations.library')" />
-                    <span class="font-medium">{{ o.names.fr || o.code }}</span>
+                    <span class="font-medium">{{ o.names[DEFAULT] || o.code }}</span>
                     <span class="text-small text-muted">{{ [o.names.en, o.names.ar].filter(Boolean).join(' · ') }}</span>
                     <UBadge color="neutral" variant="outline" :label="t(`admin.shop.variations.displays.${o.display_type}`)" />
                     <UButton icon="i-lucide-trash-2" color="neutral" variant="ghost" class="ms-auto" :aria-label="t('common.delete')" @click="options.splice(i, 1)" />
@@ -301,12 +338,12 @@ v-for="u in usages.usages" :key="u.block_id" :to="u.page_id ? `/admin/pages/${u.
                       @click="toggleValue(o, v)"
                     >
                       <span v-if="v.swatch_color" class="size-3 rounded-full border border-default" :style="{ backgroundColor: v.swatch_color }" />
-                      {{ v.labels.fr ?? v.code }}
+                      {{ v.labels[DEFAULT] ?? v.code }}
                       <span v-if="v.price_adjustment_minor" class="text-muted tabular-nums">{{ adjustmentLabel(v.price_adjustment_minor / 100) }}</span>
                     </UButton>
                   </div>
                   <div v-if="o.display_type === 'swatch'" class="flex flex-wrap gap-3">
-                    <MzMediaField v-for="v in o.values" :key="v.code" v-model="v.swatch_media_id" purpose="swatch" :label="`${t('admin.shop.variations.productImage')} · ${v.labels.fr || v.code}`" />
+                    <MzMediaField v-for="v in o.values" :key="v.code" v-model="v.swatch_media_id" purpose="swatch" :label="`${t('admin.shop.variations.productImage')} · ${v.labels[DEFAULT] || v.code}`" />
                   </div>
                 </template>
                 <!-- Product-specific option. -->
@@ -322,7 +359,7 @@ v-for="u in usages.usages" :key="u.block_id" :to="u.page_id ? `/admin/pages/${u.
                     <UInput v-for="l in LOCALES" :key="l" v-model="v.labels[l]" :placeholder="`${t('admin.shop.products.label')} (${l})`" class="w-36" :aria-label="`${t('admin.shop.products.label')} (${l})`" />
                     <UInputNumber v-model="v.adjustment" :step="0.5" size="sm" class="w-28" :placeholder="t('admin.shop.variations.adjustment')" :aria-label="t('admin.shop.variations.adjustment')" />
                     <template v-if="o.display_type === 'swatch'">
-                      <input v-model="v.swatch_color" type="color" class="size-8 cursor-pointer rounded border border-default bg-default" :aria-label="`${t('admin.shop.variations.color')} ${v.labels.fr}`">
+                      <input v-model="v.swatch_color" type="color" class="size-8 cursor-pointer rounded border border-default bg-default" :aria-label="`${t('admin.shop.variations.color')} ${v.labels[DEFAULT]}`">
                       <MzMediaField v-model="v.swatch_media_id" purpose="swatch" />
                     </template>
                     <UButton icon="i-lucide-x" color="neutral" variant="ghost" size="sm" :aria-label="t('common.delete')" @click="o.values.splice(j, 1)" />
@@ -342,7 +379,7 @@ v-for="u in usages.usages" :key="u.block_id" :to="u.page_id ? `/admin/pages/${u.
               </div>
               <div class="flex flex-wrap gap-2">
                 <UButton :label="t('admin.shop.products.saveOptions')" size="sm" @click="saveOptions" />
-                <MzGenerateButton :generating="optionGen.generating.value" :error="optionGen.error.value" :disabled="!options.some(o => !o.attribute_id && o.names.fr?.trim())" @click="generateOptions" />
+                <MzGenerateButton :generating="optionGen.generating.value" :error="optionGen.error.value" :disabled="!options.some(o => !o.attribute_id && o.names[DEFAULT]?.trim())" @click="generateOptions" />
               </div>
               <div class="flex flex-wrap items-end gap-2">
                 <UFormField :label="t('admin.shop.variations.priceBase')" :help="t('admin.shop.variations.adjustmentHint')" name="gen-price"><UInputNumber v-model="gen.price" :min="0" :step="0.01" size="sm" /></UFormField>
@@ -402,9 +439,9 @@ v-for="u in usages.usages" :key="u.block_id" :to="u.page_id ? `/admin/pages/${u.
               <UCheckboxGroup v-model="form.shop.allergens" :items="ALLERGENS.map(a => ({ value: a, label: t(`shop.product.allergenNames.${a}`) }))" orientation="horizontal" class="flex-wrap" />
             </fieldset>
             <UFormField :label="t('admin.shop.products.nutrition')" :help="t('admin.shop.products.nutritionHint')" name="nutrition"><UTextarea v-model="nutritionText" :rows="4" class="w-full font-mono" /></UFormField>
-            <MzGenerateButton :generating="foodGen.generating.value" :error="foodGen.error.value" :disabled="!FOOD_FIELDS.some(f => form.shop.translations.fr[f]?.trim())" @click="generateFood" />
+            <MzGenerateButton :generating="foodGen.generating.value" :error="foodGen.error.value" :disabled="!FOOD_FIELDS.some(f => form.shop.translations[DEFAULT][f]?.trim())" @click="generateFood" />
             <div class="grid gap-6 lg:grid-cols-3">
-              <div v-for="l in LOCALES" :key="l" class="flex flex-col gap-2" :dir="l === 'ar' ? 'rtl' : 'ltr'">
+              <div v-for="l in LOCALES" :key="l" class="flex flex-col gap-2" :dir="dirOf(l)">
                 <p class="font-medium uppercase">{{ l }}</p>
                 <UTextarea v-for="f in FOOD_FIELDS" :key="f" v-model="form.shop.translations[l][f]" :rows="2" :placeholder="t(`admin.shop.products.food.${f}`)" :aria-label="`${t(`admin.shop.products.food.${f}`)} (${l})`" />
               </div>
@@ -413,10 +450,10 @@ v-for="u in usages.usages" :key="u.block_id" :to="u.page_id ? `/admin/pages/${u.
         </template>
         <template #seo>
           <div class="pt-4">
-            <MzGenerateButton :generating="seoGen.generating.value" :error="seoGen.error.value" :disabled="!form.translations.fr.seo_title?.trim() && !form.translations.fr.seo_description?.trim()" @click="generateSeo" />
+            <MzGenerateButton :generating="seoGen.generating.value" :error="seoGen.error.value" :disabled="!form.translations[DEFAULT].seo_title?.trim() && !form.translations[DEFAULT].seo_description?.trim()" @click="generateSeo" />
           </div>
           <div class="grid gap-6 pt-4 lg:grid-cols-3">
-            <div v-for="l in LOCALES" :key="l" class="flex flex-col gap-2" :dir="l === 'ar' ? 'rtl' : 'ltr'">
+            <div v-for="l in LOCALES" :key="l" class="flex flex-col gap-2" :dir="dirOf(l)">
               <p class="font-medium uppercase">{{ l }}</p>
               <UInput v-model="form.translations[l].seo_title" :placeholder="t('admin.shop.products.seoTitle')" :aria-label="`${t('admin.shop.products.seoTitle')} (${l})`" />
               <UTextarea v-model="form.translations[l].seo_description" :rows="3" :placeholder="t('admin.shop.products.seoDescription')" :aria-label="`${t('admin.shop.products.seoDescription')} (${l})`" />

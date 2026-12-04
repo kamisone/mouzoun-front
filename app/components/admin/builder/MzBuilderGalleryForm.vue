@@ -18,7 +18,8 @@ provide('builder-section-type', computed(() => props.type.code))
 const block = defineModel<BlockDraft>({ required: true })
 const api = useAdminApi()
 const toast = useToast()
-const { t, locale, locales } = useI18n()
+const { t, locale } = useI18n()
+const { active: locales } = useAdminLocales()
 const DEFAULT_LOCALE = 'fr'
 
 // ---- Galleries of the albums --------------------------------------------------------------------
@@ -321,8 +322,8 @@ const sources = computed(() => ['auto', 'manual'].map(v => ({ label: t(`admin.bu
       <template #body>
         <div class="flex flex-col gap-4">
           <img v-if="describing.photo" :src="describing.photo.url" alt="" class="max-h-48 w-full rounded-xs object-contain">
-          <UFormField v-for="l in locales" :key="l.code" :label="`${l.name ?? l.code} (${String(l.code).toUpperCase()})`" :required="l.code === DEFAULT_LOCALE" :hint="t('admin.builder.gallery.altHint')">
-            <UTextarea v-model="describing.texts[String(l.code)]" :rows="2" autoresize class="w-full" :dir="l.dir === 'rtl' ? 'rtl' : 'ltr'" :lang="String(l.code)" maxlength="300" />
+          <UFormField v-for="l in locales" :key="l.code" :label="`${l.native_name} (${String(l.code).toUpperCase()})`" :required="l.code === DEFAULT_LOCALE" :hint="t('admin.builder.gallery.altHint')">
+            <UTextarea v-model="describing.texts[String(l.code)]" :rows="2" autoresize class="w-full" :dir="l.is_rtl ? 'rtl' : 'ltr'" :lang="String(l.code)" maxlength="300" />
           </UFormField>
         </div>
       </template>

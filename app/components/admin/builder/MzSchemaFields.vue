@@ -5,7 +5,9 @@ import { resolveNode } from '~/utils/page-builder'
 /**
  * Form generated from a JSON Schema object (`properties`), one field per property, filtered by
  * `x-group`. `localized`: the value is `{ fr: {...}, en: {...} }` (content) and every field gets a
- * tab per language with a "missing" marker; only the default language is required.
+ * tab per editable language with a "missing" marker (red in the default language when required,
+ * and in a strict language when the default one is filled: the section is incomplete there);
+ * in another language, the default language's text is shown above the field, with "Copier".
  * Server errors (`errors`, absolute JSON pointers) show under the field whose `path` they hit.
  */
 const props = withDefaults(defineProps<{
@@ -19,11 +21,13 @@ const props = withDefaults(defineProps<{
 }>(), { node: undefined, group: undefined, errors: () => [], localized: false })
 
 const model = defineModel<Json>({ required: true })
-const { locales, t, te } = useI18n()
+const { t, te } = useI18n()
+const { active: locales, defaultCode } = useAdminLocales()
+const showSource = useShowSourceText()
 /** French and Arabic labels by field name; otherwise the schema's English title. */
 const labelOf = (key: string, node: SchemaNode) => (te(`admin.builder.fields.${key}`) ? t(`admin.builder.fields.${key}`) : (node.title ?? key))
-const defaultLocale = 'fr'
-const activeLocale = inject<Ref<string>>('builder-locale', ref(defaultLocale))
+const defaultLocale = defaultCode
+const activeLocale = inject<Ref<string>>('builder-locale', ref(defaultCode.value))
 
 const object = computed(() => resolveNode(props.root, props.node ?? props.root))
 const required = computed(() => new Set(object.value.required ?? []))
@@ -51,6 +55,13 @@ function missing(key: string, locale: string) {
   const v = valueOf(key, locale)
   return v === undefined || v === null || (typeof v === 'string' && !v.trim())
 }
+/** The default language's value of a text field, shown above its translation. */
+function sourceOf(key: string, node: SchemaNode): { text: string, html: boolean } | null {
+  if (activeLocale.value === defaultLocale.value) return null
+  const v = valueOf(key, defaultLocale.value)
+  if (typeof v !== 'string' || !v.trim()) return null
+  return { text: v, html: node['x-widget'] === 'richtext' || node['x-widget'] === 'html' }
+}
 function errorsAt(pointer: string) {
   return props.errors.filter(e => e.path === pointer || e.path.startsWith(`${pointer}/`))
 }
@@ -75,17 +86,25 @@ function errorsAt(pointer: string) {
               @click="activeLocale = l.code"
             >
               {{ l.code }}
-              <span v-if="missing(f.key, l.code)" class="absolute -end-1 -top-1 size-2 rounded-full" :class="l.code === defaultLocale && required.has(f.key) ? 'bg-error' : 'bg-warning'" :title="$t('admin.builder.missing')" />
+              <span v-if="missing(f.key, l.code)" class="absolute -end-1 -top-1 size-2 rounded-full" :class="(l.code === defaultLocale && required.has(f.key)) || (l.strict && !missing(f.key, defaultLocale)) ? 'bg-error' : 'bg-warning'" :title="$t('admin.builder.missing')" />
             </button>
           </div>
         </div>
+        <MzSourceText
+          v-if="sourceOf(f.key, f.node)"
+          v-model:shown="showSource"
+          :text="sourceOf(f.key, f.node)!.text"
+          :html="sourceOf(f.key, f.node)!.html"
+          :locale="defaultLocale"
+          @copy="set(f.key, valueOf(f.key, defaultLocale), activeLocale)"
+        />
         <MzSchemaField
           :root="props.root"
           :node="f.node"
           :model-value="valueOf(f.key, activeLocale)"
           :path="`${props.path}/${activeLocale}/${f.key}`"
           :errors="errorsAt(`${props.path}/${activeLocale}/${f.key}`)"
-          :dir="(locales.find(l => l.code === activeLocale)?.dir === 'rtl' ? 'rtl' : 'ltr')"
+          :dir="(locales.find(l => l.code === activeLocale)?.is_rtl ? 'rtl' : 'ltr')"
           :lang="activeLocale"
           hide-label
           :label="`${labelOf(f.key, f.node)} (${activeLocale.toUpperCase()})`"

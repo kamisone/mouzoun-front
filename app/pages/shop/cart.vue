@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /** The cart page: lines, issues, promo code, shipping estimate by country, totals. */
-definePageMeta({ i18n: { paths: { fr: '/boutique/cart', en: '/shop/cart', ar: '/boutique/cart' } } })
+definePageMeta({ i18n: { paths: { fr: '/boutique/cart', en: '/shop/cart', ar: '/boutique/cart', es: '/tienda/cart', de: '/shop/cart' } } })
 
 const { t, locale } = useI18n()
 const shopPath = useShopPath()

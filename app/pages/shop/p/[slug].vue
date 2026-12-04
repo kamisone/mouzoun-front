@@ -6,7 +6,7 @@ import type { ShopVariant } from '~/utils/shop-types'
  * price, compare-at, unit price, availability, quantity, food information, reviews, related.
  * JSON-LD `Product` with its offers for search engines.
  */
-definePageMeta({ i18n: { paths: { fr: '/boutique/p/[slug]', en: '/shop/p/[slug]', ar: '/boutique/p/[slug]' } } })
+definePageMeta({ i18n: { paths: { fr: '/boutique/p/[slug]', en: '/shop/p/[slug]', ar: '/boutique/p/[slug]', es: '/tienda/p/[slug]', de: '/shop/p/[slug]' } } })
 
 const { t, locale } = useI18n()
 const route = useRoute()

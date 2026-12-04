@@ -10,6 +10,7 @@ const { t } = useI18n()
 const admin = useAdminApi()
 const { dateTime } = useDate()
 const { can, act } = useShopAdmin()
+const { codes: localeCodes, defaultCode, dir: localeDir } = useAdminLocales()
 const { data, refresh } = await useAsyncData('admin-shop-settings', () => admin.shop.settings.get())
 const v = ref<Json>({})
 watchEffect(() => { if (data.value) v.value = JSON.parse(JSON.stringify(data.value.values)) })
@@ -64,7 +65,7 @@ const buttonLabel = computed(() => (v.value['shop.checkout_button_label'] ?? {})
           <USwitch v-model="v['shop.prices_include_tax']" :label="t('admin.shop.settings.pricesIncludeTax')" />
           <USwitch v-model="v['shop.abandoned_cart_requires_consent']" :label="t('admin.shop.settings.abandonedConsent')" />
           <div class="flex gap-2 sm:col-span-2">
-            <UFormField v-for="l in ['fr', 'en', 'ar']" :key="l" :label="`${t('admin.shop.settings.prefix')} (${l})`" :help="l === 'fr' ? t('admin.shop.settings.prefixHint') : undefined" :name="`prefix-${l}`"><UInput v-model="v['shop.route_prefix'][l]" dir="ltr" /></UFormField>
+            <UFormField v-for="l in localeCodes" :key="l" :label="`${t('admin.shop.settings.prefix')} (${l})`" :help="l === defaultCode ? t('admin.shop.settings.prefixHint') : undefined" :name="`prefix-${l}`"><UInput v-model="v['shop.route_prefix'][l]" dir="ltr" /></UFormField>
           </div>
         </div>
       </UCard>
@@ -90,7 +91,7 @@ const buttonLabel = computed(() => (v.value['shop.checkout_button_label'] ?? {})
           <USwitch v-model="v['payments.bank_transfer.enabled']" :label="t('shop.checkout.payment.bank_transfer')" />
           <template v-if="v['payments.bank_transfer.enabled']">
             <UFormField :label="t('admin.shop.settings.holdDays')" name="holddays"><UInputNumber v-model="v['payments.bank_transfer.hold_days']" :min="1" /></UFormField>
-            <UFormField v-for="l in ['fr', 'en', 'ar']" :key="l" :label="`${t('shop.order.bankTransfer')} (${l})`" :name="`bank-${l}`"><UTextarea v-model="v['payments.bank_transfer.details'][l]" :rows="3" class="w-full" /></UFormField>
+            <UFormField v-for="l in localeCodes" :key="l" :label="`${t('shop.order.bankTransfer')} (${l})`" :name="`bank-${l}`"><UTextarea v-model="v['payments.bank_transfer.details'][l]" :rows="3" class="w-full" /></UFormField>
           </template>
         </div>
       </UCard>
@@ -98,8 +99,8 @@ const buttonLabel = computed(() => (v.value['shop.checkout_button_label'] ?? {})
         <template #header><h2 class="font-medium">{{ t('admin.shop.settings.legal') }}</h2></template>
         <p class="mb-3 text-small text-muted">{{ t('admin.shop.settings.legalHint') }}</p>
         <div class="grid gap-4 sm:grid-cols-2">
-          <UFormField v-for="l in ['fr', 'en', 'ar']" :key="l" :label="`${t('admin.shop.settings.buttonLabel')} (${l})`" :help="l === 'fr' ? t('admin.shop.settings.buttonLabelHint') : undefined" :name="`button-${l}`" class="sm:col-span-2">
-            <UInput v-model="buttonLabel[l]" class="w-full" :dir="l === 'ar' ? 'rtl' : 'ltr'" />
+          <UFormField v-for="l in localeCodes" :key="l" :label="`${t('admin.shop.settings.buttonLabel')} (${l})`" :help="l === defaultCode ? t('admin.shop.settings.buttonLabelHint') : undefined" :name="`button-${l}`" class="sm:col-span-2">
+            <UInput v-model="buttonLabel[l]" class="w-full" :dir="localeDir(l)" :lang="l" />
           </UFormField>
           <UFormField :label="t('admin.shop.settings.refundDays')" name="refund"><UInputNumber v-model="v['shop.refund_deadline_days']" :min="1" class="w-full" /></UFormField>
           <UFormField :label="t('admin.shop.settings.guaranteeYears')" name="guarantee"><UInputNumber v-model="v['shop.legal_guarantee_years']" :min="1" class="w-full" /></UFormField>

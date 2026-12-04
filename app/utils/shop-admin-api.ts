@@ -95,7 +95,9 @@ export function categoriesApi(http: ReturnType<typeof $fetch.create>, base: stri
   return {
     list: () => get<{ data: AdminCategoryRow[], version: string, max_depth: number }>(''),
     get: (id: string) => get(`/${id}`),
-    save: (body: Json, id?: string) => send(id ? 'PATCH' : 'POST', id ? `/${id}` : '', body),
+    /** `unpublish_locale`: languages to take offline when the change leaves them incomplete. */
+    save: (body: Json, id?: string, query?: { unpublish_locale?: string }) =>
+      http<Json>(`${base}${id ? `/${id}` : ''}`, { method: id ? 'PATCH' : 'POST', body: body as Record<string, unknown>, query }),
     tree: (version: string, items: { id: string, parent_id: string | null, sort_order: number }[]) =>
       send<{ version: string }>('PUT', '/tree', { version, items }),
     impact: (id: string) => get<CategoryImpact>(`/${id}/impact`),
@@ -122,7 +124,9 @@ export function shopAdminApi(http: ReturnType<typeof $fetch.create>) {
       list: (query: Query) => get<Paginated<AdminProductRow>>('/products', query),
       get: (id: string) => get(`/products/${id}`),
       create: (body: Json) => send('POST', '/products', body),
-      update: (id: string, body: Json) => send('PUT', `/products/${id}`, body),
+      /** `unpublish_locale`: languages to take offline when the change leaves them incomplete. */
+      update: (id: string, body: Json, query?: { unpublish_locale?: string }) =>
+        http<Json>(`/shop/products/${id}`, { method: 'PUT', body: body as Record<string, unknown>, query }),
       remove: (id: string) => send('DELETE', `/products/${id}`),
       bulk: (body: { ids: string[], action: string, category_id?: string }) => send('POST', '/products/bulk', body),
       duplicate: (id: string) => send('POST', `/products/${id}/duplicate`),

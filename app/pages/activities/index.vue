@@ -1,6 +1,10 @@
 <script setup lang="ts">
 import type { ProductCard } from '~/utils/booking-types'
 
+// URL segment per language (es, de); the other languages keep the file path. Same as the
+// API's route registry (back/src/modules/seo/routes.rs `segment`).
+definePageMeta({ i18n: { paths: { es: '/actividades', de: '/aktivitaeten' } } })
+
 /** Activities and packages: image-first cards with duration and "from" price. */
 const { t } = useI18n()
 const localePath = useLocalePath()

@@ -1,4 +1,4 @@
-import type { Cart, ShopConfig } from '~/utils/shop-types'
+import type { Cart, LegalPageKey, ShopConfig } from '~/utils/shop-types'
 
 /** Shop configuration (status, payment methods, prefixes), shared by every shop page. */
 export function useShopConfig() {
@@ -103,4 +103,39 @@ export function apiErrorMessage(e: unknown, t: (key: string, values?: Record<str
     if (message !== key) return message
   }
   return t('shop.errors.generic')
+}
+
+/**
+ * A legal page's link. Legal pages exist in fr and en only: in a language without its own
+ * version (es, de) the link leads to the version of the language's fallback (en), with that
+ * language's `hreflang` and a note for the visitor ("Disponible en inglés").
+ */
+export function useLegalLink() {
+  const { data: config } = useShopConfig()
+  const localePath = useLocalePath()
+  const { locale, t } = useI18n()
+  const { byCode } = usePublicLocales()
+  return (key: LegalPageKey) => {
+    const slug = config.value?.legal_pages?.[key]
+    if (!slug) return null
+    const lang = config.value?.legal_pages_locale?.[key] ?? locale.value
+    const other = lang !== locale.value
+    let note: string | undefined
+    if (other) {
+      const name = (() => {
+        try {
+          return new Intl.DisplayNames([locale.value], { type: 'language' }).of(lang) ?? lang
+        }
+        catch {
+          return lang
+        }
+      })()
+      note = t('legal.otherLanguage', { language: name })
+    }
+    return {
+      to: localePath(`/${slug}`, lang as typeof locale.value),
+      hreflang: other ? byCode(lang)?.hreflang ?? lang : undefined,
+      note,
+    }
+  }
 }

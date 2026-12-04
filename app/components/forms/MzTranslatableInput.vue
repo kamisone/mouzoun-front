@@ -1,7 +1,10 @@
 <script setup lang="ts">
 /**
- * One text in every language (FR / EN / AR tabs), v-model `{ fr, en, ar }` — the shape of
- * `x_translations` in the API. The Arabic field is right-to-left; tabs show missing languages.
+ * One text in every editable language (one tab each, `useAdminLocales`), v-model
+ * `{ fr, en, ar, es, de… }` — the shape of `x_translations` in the API. Right-to-left languages
+ * get a right-to-left field; tabs mark missing languages. In another language than the default
+ * one, the default language's text is shown above the field (toggle "Afficher le français",
+ * remembered) with a "Copier" button.
  */
 type Values = Partial<Record<string, string>>
 
@@ -13,25 +16,29 @@ const props = withDefaults(defineProps<{
   requiredLocales?: string[]
   placeholder?: string
   disabled?: boolean
-}>(), { label: undefined, multiline: false, rows: 4, requiredLocales: () => ['fr'], placeholder: undefined, disabled: false })
+}>(), { label: undefined, multiline: false, rows: 4, requiredLocales: undefined, placeholder: undefined, disabled: false })
 
 const model = defineModel<Values>({ default: () => ({}) })
-const { t, locales } = useI18n()
+const { t } = useI18n()
 const { size } = useDensity()
-const active = ref<string>('fr')
+const { active: locales, defaultCode } = useAdminLocales()
+const active = ref<string>(defaultCode.value)
 const uid = useId()
+const showSource = useShowSourceText()
 
+const required = computed(() => props.requiredLocales ?? [defaultCode.value])
 const tabs = computed(() =>
   locales.value.map(l => ({
     value: l.code,
     label: l.code.toUpperCase(),
     missing: !model.value[l.code]?.trim(),
-    required: props.requiredLocales.includes(l.code),
-    dir: (l.dir ?? 'ltr') as 'ltr' | 'rtl',
-    lang: l.language ?? l.code,
-    name: l.name ?? l.code,
+    required: required.value.includes(l.code),
+    dir: (l.is_rtl ? 'rtl' : 'ltr') as 'ltr' | 'rtl',
+    lang: l.code,
+    name: l.native_name,
   })),
 )
+const source = computed(() => model.value[defaultCode.value]?.trim() ?? '')
 
 function update(code: string, value: string | number) {
   model.value = { ...model.value, [code]: String(value) }
@@ -59,6 +66,14 @@ function update(code: string, value: string | number) {
         </span>
       </template>
     </UTabs>
+    <MzSourceText
+      v-if="active !== defaultCode && source"
+      v-model:shown="showSource"
+      :text="source"
+      :locale="defaultCode"
+      :disabled="props.disabled"
+      @copy="update(active, source)"
+    />
     <template v-for="tab in tabs" :key="tab.value">
       <div v-show="active === tab.value">
         <UTextarea

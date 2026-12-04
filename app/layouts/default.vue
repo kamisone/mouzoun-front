@@ -13,6 +13,7 @@ onMounted(() => applyDefault('light'))
     >{{ t('a11y.skipToContent') }}</a>
     <!-- Early in the tab order (right after the skip link); fixed at the bottom of the screen. -->
     <ClientOnly><MzCookieBanner /></ClientOnly>
+    <MzPreviewBanner />
     <MzSiteHeader />
     <main id="main" tabindex="-1" class="flex-1 focus:outline-none">
       <slot />

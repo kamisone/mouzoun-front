@@ -10,7 +10,7 @@ export default defineNuxtPlugin((nuxtApp) => {
     if (!path.startsWith('/admin')) return
     const i18n = nuxtApp.$i18n as { locale: { value: string }, locales: { value: { code: string }[] }, setLocale: (l: string) => Promise<void> }
     const saved = useCookie<string | null>(ADMIN_LOCALE_COOKIE).value
-    if (saved && saved !== i18n.locale.value && i18n.locales.value.some(l => l.code === saved)) await i18n.setLocale(saved)
+    if (saved && saved !== i18n.locale.value && ADMIN_UI_LOCALES.includes(saved) && i18n.locales.value.some(l => l.code === saved)) await i18n.setLocale(saved)
   }
   nuxtApp.hook('app:mounted', () => apply(router.currentRoute.value.path))
   router.afterEach(to => apply(to.path))

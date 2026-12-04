@@ -23,8 +23,9 @@ describe('product gallery video', () => {
     expect(wrapper.find('[data-testid="product-video"] img').attributes('src')).toContain('cover.jpg')
     expect(wrapper.find('[data-testid="product-video"] video').exists()).toBe(false)
     expect(wrapper.html()).not.toContain('quad.mp4')
-    // Video + 4 images keep the 5-tile layout.
-    expect(gallery.findAll('img').length).toBe(5)
+    // The poster and every image are in the gallery (the phone swipe row shows them all); the
+    // desktop grid keeps 5 tiles by hiding the rest with CSS.
+    expect(gallery.findAll('img').length).toBe(6)
     await wrapper.find('[data-testid="video-play"]').trigger('click')
     expect(wrapper.find('[data-testid="product-video"] video').attributes('src')).toBe('https://cdn.example/quad.mp4')
   })

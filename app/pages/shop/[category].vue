@@ -8,7 +8,7 @@
  * canonical, hreflang and `noindex` (no published product) come from the route registry (app.vue).
  */
 definePageMeta({
-  i18n: { paths: { fr: '/boutique/[category]', en: '/shop/[category]', ar: '/boutique/[category]' } },
+  i18n: { paths: { fr: '/boutique/[category]', en: '/shop/[category]', ar: '/boutique/[category]', es: '/tienda/[category]', de: '/shop/[category]' } },
   // One instance per category (filters in the query keep it).
   key: route => String(route.params.category),
 })

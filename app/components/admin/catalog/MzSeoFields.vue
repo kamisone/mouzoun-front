@@ -21,7 +21,7 @@ const model = defineModel<Partial<CatalogTranslation>>({ required: true })
 const { t } = useI18n()
 const base = (useRuntimeConfig().public.i18n as { baseUrl?: string } | undefined)?.baseUrl ?? ''
 const host = computed(() => base.replace(/^https?:\/\//, '').replace(/\/$/, '') || 'mouzoun.com')
-const effectiveSlug = computed(() => model.value.slug?.trim() ? slugify(model.value.slug) : slugify(model.value.name ?? ''))
+const effectiveSlug = computed(() => model.value.slug?.trim() ? slugify(model.value.slug, props.locale) : slugify(model.value.name ?? '', props.locale))
 const changed = computed(() => !!props.savedSlug && effectiveSlug.value !== props.savedSlug)
 const title = computed(() => model.value.seo_title?.trim() || model.value.name || '')
 const description = computed(() => model.value.seo_description?.trim() || model.value.short_description || '')
@@ -47,7 +47,7 @@ function set<K extends keyof CatalogTranslation>(key: K, value: CatalogTranslati
         dir="ltr"
         class="w-full"
         @update:model-value="v => set('slug', String(v))"
-        @blur="model.slug && set('slug', slugify(model.slug))"
+        @blur="model.slug && set('slug', slugify(model.slug, props.locale))"
       />
     </UFormField>
     <UFormField :label="t('admin.catalog.fields.seoTitle')" :name="`seo-title-${props.locale}`" :hint="`${(model.seo_title ?? '').length} / 60`">

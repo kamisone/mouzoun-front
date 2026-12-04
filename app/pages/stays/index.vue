@@ -1,6 +1,10 @@
 <script setup lang="ts">
 import type { ProductCard, SearchOption, SearchResult } from '~/utils/booking-types'
 
+// URL segment per language (es, de); the other languages keep the file path. Same as the
+// API's route registry (back/src/modules/seo/routes.rs `segment`).
+definePageMeta({ i18n: { paths: { es: '/alojamientos', de: '/unterkuenfte' } } })
+
 /**
  * Stays for the searched dates and party: total for the stay (mandatory fees included) with
  * "x nights, y guests" under it; expanding a stay shows its rate plans side by side.

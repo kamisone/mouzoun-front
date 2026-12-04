@@ -10,10 +10,10 @@
  * action bar (`--mz-bottom-bar`, set by the booking widget on phones) instead of covering it.
  */
 const { t } = useI18n()
-const localePath = useLocalePath()
 const { open, init, decide } = useConsent()
 const { data: config } = useShopConfig()
-const policy = computed(() => config.value?.legal_pages?.cookies ? localePath(`/${config.value.legal_pages.cookies}`) : null)
+const legalLink = useLegalLink()
+const policy = computed(() => (config.value ? legalLink('cookies')?.to ?? null : null))
 onMounted(init)
 </script>
 

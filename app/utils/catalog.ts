@@ -67,6 +67,20 @@ export const PRODUCT_KIND: Record<CatalogKind, string> = {
 
 export const PUBLIC_SEGMENT: Partial<Record<CatalogKind, string>> = { stays: 'stays', activities: 'activities', packages: 'packages' }
 
+/**
+ * The URL segment of a kind in a language, as the pages' i18n `paths` and the API's route
+ * registry (`segment` in back/src/modules/seo/routes.rs) define it: translated in es and de.
+ */
+const TRANSLATED_SEGMENTS: Record<string, Record<string, string>> = {
+  stays: { es: 'alojamientos', de: 'unterkuenfte' },
+  activities: { es: 'actividades', de: 'aktivitaeten' },
+  packages: { es: 'paquetes', de: 'pakete' },
+}
+export function publicSegment(kind: CatalogKind, locale: string): string | undefined {
+  const base = PUBLIC_SEGMENT[kind]
+  return base ? (TRANSLATED_SEGMENTS[base]?.[locale] ?? base) : undefined
+}
+
 /** Item kinds a package may contain. */
 export const PACKAGE_ITEM_KINDS = ['accommodation', 'activity', 'extra']
 
@@ -97,7 +111,7 @@ export function packageItemErrors(items: PackageItem[], durationDays: number | n
 
 /** `"translations.ar.slug"` → the locale whose tab must show the error. */
 export function localeOfPath(path: string): CatalogLocale | null {
-  const m = path.match(/^translations\.(fr|en|ar)\./)
+  const m = path.match(/^translations\.([a-z]{2,3})\./)
   return (m?.[1] as CatalogLocale | undefined) ?? null
 }
 

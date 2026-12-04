@@ -11,6 +11,13 @@ import type { Builder } from '~/composables/useBuilder'
 const props = defineProps<{ builder: Builder }>()
 const emit = defineEmits<{ add: [position: number] }>()
 const { t, locale } = useI18n()
+// Strict languages missing in each section (`/blocks/{i}/...` paths of the draft's status).
+const localeStatus = inject<Ref<import('~/utils/i18n-admin-api').LocaleStatus[]>>('builder-locale-status', ref([]))
+function missingIn(i: number): string[] {
+  return localeStatus.value
+    .filter(s => s.strict && s.missing.some(m => m.path.startsWith(`/blocks/${i}/`)))
+    .map(s => s.locale)
+}
 const b = props.builder
 const dragging = ref<number | null>(null)
 const over = ref<number | null>(null)
@@ -89,6 +96,7 @@ function menu(block: BlockDraft, i: number): DropdownMenuItem[][] {
             <UBadge v-if="block.active_period" :label="t('admin.builder.badges.scheduled')" icon="i-lucide-calendar-clock" size="sm" color="info" variant="subtle" />
             <UBadge v-if="block.visible_on !== 'all'" :label="t(`admin.builder.badges.${block.visible_on}`)" :icon="block.visible_on === 'mobile' ? 'i-lucide-smartphone' : 'i-lucide-monitor'" size="sm" color="neutral" variant="subtle" />
             <UBadge v-if="block.hidden_locales.length" :label="t('admin.builder.badges.hiddenIn', { locales: block.hidden_locales.join(', ').toUpperCase() })" size="sm" color="neutral" variant="subtle" />
+            <UBadge v-if="missingIn(i).length" :label="t('admin.i18n.missingIn', { locales: missingIn(i).join(', ').toUpperCase() })" icon="i-lucide-languages" size="sm" color="warning" variant="subtle" :data-testid="`missing-in-${i}`" />
             <UBadge v-if="b.errorCount(block.id)" :label="t('admin.builder.badges.errors', { n: b.errorCount(block.id) })" icon="i-lucide-circle-alert" size="sm" color="error" variant="subtle" />
           </div>
         </div>

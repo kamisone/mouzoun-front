@@ -1,0 +1,5 @@
+# Files allowed to name languages as a fixed list (`['fr', 'en', 'ar']`, `fr|en|ar`...).
+# Everything else reads the languages from the API (`usePublicLocales`, `useAdminLocales`) or
+# from the strings files (back/docs/i18n/README.md). Checked by tests/unit/locale-lists.spec.ts.
+app/utils/admin-locale.ts	the back office's interface languages: the strings files that carry the `admin` block
+app/utils/i18n-format.ts	Intl tags of fr, en, ar before the API answers (same values as the locales table)

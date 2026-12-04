@@ -1,3 +1,22 @@
+import { readdirSync, readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+
+// UI languages: one strings file per language (i18n/locales/<code>.json), its `locale` block
+// giving the native name, the BCP 47 tag (og:locale, Intl), the direction and the order. Every file is
+// built; the API's `locales` table decides at runtime which ones the public site serves
+// (server/middleware/locale-gate.ts), so a new language is a row plus a file, no config change.
+const localesDir = fileURLToPath(new URL('./i18n/locales', import.meta.url))
+const uiLocales = readdirSync(localesDir)
+  .filter(f => /^[a-z]{2,3}\.json$/.test(f))
+  .map((file) => {
+    const meta = (JSON.parse(readFileSync(`${localesDir}/${file}`, 'utf8')) as { locale?: { name?: string, language?: string, dir?: string, order?: string } }).locale ?? {}
+    const code = file.slice(0, -5)
+    return { code, file, name: meta.name ?? code, language: meta.language ?? code, dir: (meta.dir === 'rtl' ? 'rtl' : 'ltr') as 'rtl' | 'ltr', order: Number(meta.order ?? 99) }
+  })
+  // Same order as `locales.sort_order` (admin tabs; the public switcher reads the API's order).
+  .sort((a, b) => a.order - b.order || a.code.localeCompare(b.code))
+  .map(({ order: _order, ...l }) => l)
+
 // Image hosts @nuxt/image may optimise (public GCS bucket, CDN). Comma-separated, build time.
 const imageDomains = (process.env.NUXT_IMAGE_DOMAINS ?? 'storage.googleapis.com')
   .split(',')
@@ -48,6 +67,10 @@ export default defineNuxtConfig({
 
   eslint: { config: { stylistic: false } },
 
+  // Request-scoped context (`useEvent()`): a language preview token reaches the API calls of its
+  // own request only (server/plugins/locale-preview.ts).
+  nitro: { experimental: { asyncContext: true } },
+
   runtimeConfig: {
     // Server-side API URL (inside Docker network); override with NUXT_API_INTERNAL_BASE
     apiInternalBase: 'http://localhost:8080',
@@ -64,18 +87,18 @@ export default defineNuxtConfig({
       ogImage: '',
       // Serve /_styleguide outside dev without staff login (CI accessibility checks only)
       styleguide: false,
+      // Languages with a strings file (build time); which ones are public comes from the API.
+      uiLocales: uiLocales.map(l => l.code),
     },
   },
 
   i18n: {
     strategy: 'prefix_except_default',
     defaultLocale: 'fr',
-    locales: [
-      { code: 'fr', language: 'fr-FR', name: 'Français', dir: 'ltr', file: 'fr.json' },
-      { code: 'en', language: 'en-GB', name: 'English', dir: 'ltr', file: 'en.json' },
-      { code: 'ar', language: 'ar-MA', name: 'العربية', dir: 'rtl', file: 'ar.json' },
-    ],
-    detectBrowserLanguage: { useCookie: true, cookieKey: 'mz-locale', redirectOn: 'root' },
+    locales: uiLocales,
+    // The root `/` is negotiated on the server among the public languages only (cookie
+    // `mz-locale` set by the switcher, then Accept-Language): server/middleware/locale-gate.ts.
+    detectBrowserLanguage: false,
     // Pages opt out of localized routes with definePageMeta({ i18n: false }) (used by /admin)
     customRoutes: 'meta',
   },
@@ -104,12 +127,15 @@ export default defineNuxtConfig({
     '/boutique/cart': { cache: false, headers: { 'X-Robots-Tag': 'noindex', 'Cache-Control': 'no-store' } },
     '/*/boutique/cart': { cache: false, headers: { 'X-Robots-Tag': 'noindex', 'Cache-Control': 'no-store' } },
     '/*/shop/cart': { cache: false, headers: { 'X-Robots-Tag': 'noindex', 'Cache-Control': 'no-store' } },
+    '/*/tienda/cart': { cache: false, headers: { 'X-Robots-Tag': 'noindex', 'Cache-Control': 'no-store' } },
     '/boutique/checkout': { cache: false, headers: { 'X-Robots-Tag': 'noindex', 'Cache-Control': 'no-store' } },
     '/*/boutique/checkout': { cache: false, headers: { 'X-Robots-Tag': 'noindex', 'Cache-Control': 'no-store' } },
     '/*/shop/checkout': { cache: false, headers: { 'X-Robots-Tag': 'noindex', 'Cache-Control': 'no-store' } },
+    '/*/tienda/checkout': { cache: false, headers: { 'X-Robots-Tag': 'noindex', 'Cache-Control': 'no-store' } },
     '/boutique/orders/**': { ssr: false, cache: false, headers: { 'X-Robots-Tag': 'noindex', 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' } },
     '/*/boutique/orders/**': { ssr: false, cache: false, headers: { 'X-Robots-Tag': 'noindex', 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' } },
     '/*/shop/orders/**': { ssr: false, cache: false, headers: { 'X-Robots-Tag': 'noindex', 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' } },
+    '/*/tienda/orders/**': { ssr: false, cache: false, headers: { 'X-Robots-Tag': 'noindex', 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' } },
     // Guest account: private, client-rendered (its API session must never rotate during SSR).
     '/account/**': { ssr: false, cache: false, headers: { 'X-Robots-Tag': 'noindex', 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' } },
     '/*/account/**': { ssr: false, cache: false, headers: { 'X-Robots-Tag': 'noindex', 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' } },
@@ -126,9 +152,14 @@ export default defineNuxtConfig({
     // `/**` swr served `{}` (JSON) from the second request on: images showed only their alt
     // text. IPX sends its own long-lived Cache-Control, so browsers and the CDN still cache them.
     '/_ipx/**': { cache: false },
+    // Public languages for the app (server/routes/api/_mz/locales.get.ts): kept fresh by the
+    // process copy (15 s); the `/**` cache would hide a launch or a withdrawal for 5 minutes.
+    '/api/_mz/**': { cache: false },
     // Availability-dependent search results: short cache only.
     '/stays': { swr: 30 },
     '/*/stays': { swr: 30 },
+    '/*/alojamientos': { swr: 30 },
+    '/*/unterkuenfte': { swr: 30 },
   },
 
   app: {

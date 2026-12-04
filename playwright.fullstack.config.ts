@@ -37,6 +37,11 @@ export default defineConfig({
   use: { baseURL: `http://127.0.0.1:${PORT}`, trace: 'retain-on-failure' },
   projects: [
     { name: 'setup', testMatch: /go-live\.setup\.ts/, use: desktop },
+    // Spanish and German on the seed's language demo: switcher, Traductions, preview link,
+    // launch and withdrawal, a booking in Spanish (content.publish, products.write, locales.manage).
+    // First after the setup: the Spanish launch checklist needs the seed's data, before other
+    // specs add categories or tags without Spanish names.
+    { name: 'i18n', testMatch: /\/i18n\.spec\.ts/, dependencies: ['setup'], use: desktop },
     { name: 'fr-desktop', testMatch: /guest\.spec\.ts/, dependencies: ['setup'], use: desktop },
     { name: 'ar-mobile', testMatch: /guest\.spec\.ts/, dependencies: ['setup'], use: { ...devices['Pixel 7'], viewport: { width: 390, height: 844 } } },
     { name: 'staff', testMatch: /staff\.spec\.ts/, dependencies: ['setup'], use: { ...desktop, storageState: staffState } },
@@ -54,7 +59,8 @@ export default defineConfig({
       use: { ...desktop, storageState: staffState },
     },
     // The cookie banner, starting with no choice stored (every other spec starts with it given).
-    { name: 'consent', testMatch: /\/consent\.spec\.ts/, dependencies: ['setup'], use: desktop },
+    // A French browser: `/` sends other browser languages to their own home (Accept-Language).
+    { name: 'consent', testMatch: /\/consent\.spec\.ts/, dependencies: ['setup'], use: { ...desktop, locale: 'fr-FR' } },
     // Shop categories: admin tree, form, delete; public pages (shop.catalog + content.write).
     { name: 'categories', testMatch: /\/categories\.spec\.ts/, dependencies: ['setup'], use: { ...desktop, storageState: staffState } },
     // Stay and activity categories: catalog admin, editor and builder pickers (products.write + content.publish).

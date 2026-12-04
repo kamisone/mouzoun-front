@@ -12,6 +12,8 @@ import { apiError } from '~/utils/catalog-admin-api'
 const props = defineProps<{ productId: string, canWrite: boolean }>()
 const emit = defineEmits<{ loaded: [slots: CatalogSlot[]] }>()
 const { t } = useI18n()
+// Guide languages: every language, public or not (a guide can speak German before the site does).
+const { all: allLocales } = useAdminLocales()
 const api = useAdminApi()
 const toast = useToast()
 const days = ref(14)
@@ -79,7 +81,7 @@ const statusColor = (s: string) => (s === 'open' ? 'success' : s === 'full' ? 'w
             <td class="p-1">
               <div class="flex gap-1">
                 <USelect :model-value="s.guide_user_id ?? undefined" :items="[{ value: undefined, label: '—' }, ...(guides?.data ?? []).map(g => ({ value: g.id, label: g.name }))]" size="xs" class="w-36" :disabled="!props.canWrite" :aria-label="t('admin.catalog.departures.guide')" @update:model-value="v => patch(s, { guide_user_id: (v as string) ?? null })" />
-                <USelect :model-value="s.guide_language ?? undefined" :items="[{ value: undefined, label: '—' }, ...['fr', 'en', 'ar'].map(l => ({ value: l, label: l.toUpperCase() }))]" size="xs" class="w-20" :disabled="!props.canWrite" :aria-label="t('admin.catalog.departures.language')" @update:model-value="v => patch(s, { guide_language: (v as string) ?? null })" />
+                <USelect :model-value="s.guide_language ?? undefined" :items="[{ value: undefined, label: '—' }, ...allLocales.map(l => ({ value: l.code, label: l.code.toUpperCase() }))]" size="xs" class="w-20" :disabled="!props.canWrite" :aria-label="t('admin.catalog.departures.language')" @update:model-value="v => patch(s, { guide_language: (v as string) ?? null })" />
               </div>
             </td>
             <td class="p-1">

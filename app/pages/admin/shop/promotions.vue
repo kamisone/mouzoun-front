@@ -8,14 +8,17 @@ const admin = useAdminApi()
 const { money } = useMoney()
 const { can, act } = useShopAdmin()
 const { data, refresh } = await useAsyncData('admin-shop-promotions', () => admin.shop.promotions.list())
-const blank = (): Json => ({ code: '', scope: 'shop', discount_type: 'percent', percent: 10, amount: 5, min_subtotal: null, min_quantity: null, starts_at: '', ends_at: '', applies_to_all: true, applies_to_shipping: false, is_stackable: false, is_active: false, customer_eligibility: 'all', max_redemptions: null, max_per_customer: null, category_ids: [], product_ids: [], name_fr: '', name_en: '', name_ar: '' })
+const adminLocales = useAdminLocales()
+await adminLocales.ensure()
+const LOCALES = adminLocales.codes.value
+const blank = (): Json => ({ code: '', scope: 'shop', discount_type: 'percent', percent: 10, amount: 5, min_subtotal: null, min_quantity: null, starts_at: '', ends_at: '', applies_to_all: true, applies_to_shipping: false, is_stackable: false, is_active: false, customer_eligibility: 'all', max_redemptions: null, max_per_customer: null, category_ids: [], product_ids: [], ...Object.fromEntries(LOCALES.map(l => [`name_${l}`, ''])) })
 const form = ref<Json>(blank())
 const editing = ref<string | null>(null)
 const open = ref(false)
 function edit(p?: Json) {
   editing.value = p?.id ?? null
   form.value = p
-    ? { ...blank(), ...p, percent: p.percent ? Number(p.percent) : 10, amount: p.amount_minor ? p.amount_minor / 100 : 5, min_subtotal: p.min_subtotal_minor ? p.min_subtotal_minor / 100 : null, starts_at: p.starts_at?.slice(0, 16) ?? '', ends_at: p.ends_at?.slice(0, 16) ?? '', name_fr: p.translations.fr?.name ?? '', name_en: p.translations.en?.name ?? '', name_ar: p.translations.ar?.name ?? '' }
+    ? { ...blank(), ...p, percent: p.percent ? Number(p.percent) : 10, amount: p.amount_minor ? p.amount_minor / 100 : 5, min_subtotal: p.min_subtotal_minor ? p.min_subtotal_minor / 100 : null, starts_at: p.starts_at?.slice(0, 16) ?? '', ends_at: p.ends_at?.slice(0, 16) ?? '', ...Object.fromEntries(LOCALES.map(l => [`name_${l}`, p.translations[l]?.name ?? ''])) }
     : blank()
   open.value = true
 }
@@ -28,7 +31,7 @@ async function save() {
     applies_to_all: f.applies_to_all, applies_to_shipping: f.applies_to_shipping, is_stackable: f.is_stackable, is_active: f.is_active,
     customer_eligibility: f.customer_eligibility, max_redemptions: f.max_redemptions || null, max_per_customer: f.max_per_customer || null,
     category_ids: f.applies_to_all ? [] : f.category_ids, product_ids: f.applies_to_all ? [] : f.product_ids,
-    translations: { fr: { name: f.name_fr }, en: { name: f.name_en }, ar: { name: f.name_ar } },
+    translations: Object.fromEntries(LOCALES.map(l => [l, { name: f[`name_${l}`] ?? '' }])),
   }
   if (await act(() => admin.shop.promotions.save(body, editing.value ?? undefined), t('admin.shop.products.saved'))) {
     open.value = false
@@ -75,7 +78,7 @@ const describe = (p: Json) => p.discount_type === 'percent' ? `−${Number(p.per
           <USwitch v-if="form.discount_type === 'percent'" v-model="form.applies_to_shipping" :label="t('admin.shop.promotions.onShipping')" />
           <USwitch v-model="form.is_stackable" :label="t('admin.shop.promotions.stackable')" />
           <USwitch v-model="form.is_active" :label="t('admin.shop.promotions.active')" />
-          <UInput v-for="l in ['fr', 'en', 'ar']" :key="l" v-model="form[`name_${l}`]" :placeholder="`${t('admin.shop.products.name')} (${l})`" :aria-label="`${t('admin.shop.products.name')} (${l})`" />
+          <UInput v-for="l in LOCALES" :key="l" v-model="form[`name_${l}`]" :placeholder="`${t('admin.shop.products.name')} (${l})`" :aria-label="`${t('admin.shop.products.name')} (${l})`" />
         </form>
       </template>
       <template #footer>

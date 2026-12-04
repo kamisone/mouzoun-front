@@ -65,8 +65,9 @@ const accountLabel = computed(() => (account.value ? t('account.nav.myAccount') 
             </li>
           </ul>
         </nav>
+        <!-- Below 400 px the label is for screen readers only: with the logo and the three icons
+             it pushed the header past 320 px ("Menü", "القائمة"). -->
         <UButton
-          :label="t('nav.menu')"
           icon="i-lucide-menu"
           color="neutral"
           variant="ghost"
@@ -75,7 +76,9 @@ const accountLabel = computed(() => (account.value ? t('account.nav.myAccount') 
           aria-controls="mobile-menu"
           data-testid="menu-open"
           @click="openMenu"
-        />
+        >
+          <span class="max-[399px]:sr-only">{{ t('nav.menu') }}</span>
+        </UButton>
       </div>
 
       <MzLogo />

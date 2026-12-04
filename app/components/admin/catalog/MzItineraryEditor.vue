@@ -8,7 +8,8 @@ import type { CatalogLocale, ItineraryStep } from '~/utils/catalog-admin-api'
 const props = defineProps<{ maxDay?: number | null, errors?: Record<string, string> }>()
 const model = defineModel<ItineraryStep[]>({ required: true })
 const { t } = useI18n()
-const locale = ref<CatalogLocale>('fr')
+const { codes, defaultCode } = useAdminLocales()
+const locale = ref<CatalogLocale>(defaultCode.value)
 const blank = (): ItineraryStep => ({ day_number: 1, place_id: null, duration_minutes: null, media_id: null, translations: { fr: { title: '', description: '' } } })
 function move(i: number, by: number) {
   const next = [...model.value]
@@ -21,7 +22,7 @@ function text(step: ItineraryStep, field: 'title' | 'description', value: string
   const current = step.translations[locale.value] ?? { title: '', description: '' }
   step.translations = { ...step.translations, [locale.value]: { ...current, [field]: value } }
 }
-const missing = computed(() => (['en', 'ar'] as CatalogLocale[]).filter(l => model.value.some(s => !s.translations[l]?.title?.trim())))
+const missing = computed(() => codes.value.filter(l => l !== defaultCode.value && model.value.some(s => !s.translations[l]?.title?.trim())))
 const err = (i: number, field: string) => props.errors?.[`itinerary[${i}].${field}`]
 </script>
 
@@ -34,7 +35,7 @@ const err = (i: number, field: string) => props.errors?.[`itinerary[${i}].${fiel
             <UFormField :label="t('admin.catalog.itinerary.day')" :name="`day-${i}`" :error="err(i, 'day_number') ? t('admin.catalog.errors.range') : undefined">
               <UInputNumber v-model="s.day_number" :min="1" :max="props.maxDay ?? undefined" size="sm" class="w-24" />
             </UFormField>
-            <UFormField :label="t('admin.catalog.itinerary.title')" :name="`title-${i}`" class="flex-1" :error="locale === 'fr' && err(i, 'translations.fr.title') ? t('admin.catalog.errors.required') : undefined">
+            <UFormField :label="t('admin.catalog.itinerary.title')" :name="`title-${i}`" class="flex-1" :error="err(i, `translations.${locale}.title`) ? t('admin.catalog.errors.required') : undefined">
               <UInput :model-value="s.translations[locale]?.title ?? ''" size="sm" class="w-full" @update:model-value="v => text(s, 'title', String(v))" />
             </UFormField>
             <UFormField :label="t('admin.catalog.itinerary.duration')" :name="`dur-${i}`">

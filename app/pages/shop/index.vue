@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /** The shop home: every product, filters and sort in the URL; "coming soon" in catalog mode. */
-definePageMeta({ i18n: { paths: { fr: '/boutique', en: '/shop', ar: '/boutique' } } })
+definePageMeta({ i18n: { paths: { fr: '/boutique', en: '/shop', ar: '/boutique', es: '/tienda', de: '/shop' } } })
 
 const { t } = useI18n()
 const { data: config } = await useShopConfig()

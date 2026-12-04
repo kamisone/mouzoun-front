@@ -51,7 +51,7 @@ describe('category form', () => {
     // Saved with the French name and slug.
     await wrapper.get('[data-testid="save-category"]').trigger('click')
     await flushPromises()
-    expect(api.save).toHaveBeenCalledWith(expect.objectContaining({ translations: { fr: expect.objectContaining({ name: 'Miel de jujubier', slug: 'mon-miel' }) } }), undefined)
+    expect(api.save).toHaveBeenCalledWith(expect.objectContaining({ translations: { fr: expect.objectContaining({ name: 'Miel de jujubier', slug: 'mon-miel' }) } }), undefined, undefined)
   })
 
   it('shows the save bar and holds the tab open while changes are unsaved', async () => {
