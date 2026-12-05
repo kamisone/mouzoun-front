@@ -80,7 +80,9 @@ const navigation = computed<NavigationMenuItem[]>(() => [
   ...(user.value?.permissions.some(p => p === 'seo.manage' || p === 'content.read')
     ? [{ label: t('admin.seo.title'), icon: 'i-lucide-search-check', to: '/admin/seo' }]
     : []),
-  { label: t('admin.media'), icon: 'i-lucide-images', disabled: true, badge: t('admin.upcoming') },
+  ...(user.value?.permissions.includes('media.read')
+    ? [{ label: t('admin.media.title'), icon: 'i-lucide-images', to: '/admin/media' }]
+    : []),
   ...(user.value?.permissions.some(p => p === 'settings.write' || p === 'locales.manage')
     ? [{
         label: t('admin.settings'),
@@ -90,6 +92,7 @@ const navigation = computed<NavigationMenuItem[]>(() => [
         children: [
           { label: t('admin.settingsAccount'), to: '/admin/settings', exact: true },
           ...(user.value?.permissions.includes('settings.write') ? [{ label: t('admin.legalEntity.nav'), to: '/admin/settings/legal-entity' }] : []),
+          ...(user.value?.permissions.includes('settings.write') ? [{ label: t('admin.media.settings.nav'), to: '/admin/settings/site-images' }] : []),
           ...(user.value?.permissions.includes('locales.manage') ? [{ label: t('admin.i18n.languagesTitle'), to: '/admin/settings/languages' }] : []),
         ],
       } as NavigationMenuItem]
@@ -119,7 +122,7 @@ useHead({ title, meta: [{ name: 'robots', content: 'noindex, nofollow' }] })
 
 <template>
   <UDashboardGroup unit="rem" storage="local" storage-key="mz-admin">
-    <UDashboardSidebar collapsible resizable :default-size="16" :ui="{ footer: 'border-t border-default' }">
+    <UDashboardSidebar collapsible resizable :default-size="16" :ui="{ footer: 'border-t border-default' }" data-testid="admin-sidebar">
       <template #header="{ collapsed }">
         <MzLogo size="sm" to="/admin" :icon-only="collapsed" />
       </template>
@@ -154,5 +157,7 @@ useHead({ title, meta: [{ name: 'robots', content: 'noindex, nofollow' }] })
         <slot />
       </template>
     </UDashboardPanel>
+    <!-- Uploads keep going (and stay visible) while moving inside the admin. -->
+    <ClientOnly><MzUploadQueue /></ClientOnly>
   </UDashboardGroup>
 </template>

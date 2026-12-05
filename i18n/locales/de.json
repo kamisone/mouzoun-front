@@ -158,6 +158,8 @@
     "replaceImage": "Bild ersetzen",
     "removeImage": "Bild entfernen",
     "uploading": "Wird hochgeladen …",
+    "uploadDuplicate": "Diese Datei ist bereits in der Mediathek: Die vorhandene Datei wird verwendet.",
+    "uploadProcessingTimeout": "Die Verarbeitung der Datei hat zu lange gedauert. Versuchen Sie es gleich noch einmal.",
     "uploadFailed": "Das Hochladen ist fehlgeschlagen",
     "uploadType": "Format nicht unterstützt: JPEG, PNG, WebP oder AVIF.",
     "uploadTooLarge": "Die Datei ist zu groß.",
@@ -167,7 +169,7 @@
     "uploadTypeOf": "Format nicht unterstützt. Erlaubte Formate: {formats}.",
     "uploadTooLargeMax": "Die Datei ist zu groß (höchstens {max} MB).",
     "media": {
-      "imageFormats": "JPEG, PNG, WebP oder AVIF, höchstens {max} MB.",
+      "imageFormats": "JPEG, PNG, WebP, AVIF, HEIC oder GIF, höchstens {max} MB.",
       "videoFormats": "MP4 (H.264) oder WebM, höchstens {max} MB."
     }
   },

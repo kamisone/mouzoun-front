@@ -29,15 +29,23 @@ export interface Paginated<T> {
 export type MediaKind = 'image' | 'video' | 'document' | 'audio' | 'other'
 export type MediaVisibility = 'public' | 'private'
 
+/** Where a file is in its processing: the media worker makes it `ready` (or `failed`). */
+export type MediaStatus = 'uploading' | 'processing' | 'ready' | 'failed'
+
 export interface Media {
   id: string
   kind: MediaKind
   visibility: MediaVisibility
+  status: MediaStatus
+  /** Why the file was refused (French, from the worker). */
+  processing_error: string | null
   mime_type: string
   size_bytes: number
   original_filename: string
-  /** Public URL, or a short-lived signed URL for private media. */
+  /** Public URL, or a short-lived signed URL for private media. Empty until `ready`. */
   url: string
+  /** Square thumbnail (admin grid and pickers). */
+  thumb_url: string | null
   width: number | null
   height: number | null
   created_at: string

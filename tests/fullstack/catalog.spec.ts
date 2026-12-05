@@ -1,5 +1,9 @@
 import type { APIRequestContext } from '@playwright/test'
 import { tr } from '../i18n'
+import { execFileSync, spawnSync } from 'node:child_process'
+import { readFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { expect, test } from './fixtures'
 import { day, fillCheckout, ready } from './helpers'
 
@@ -29,8 +33,12 @@ async function cover(request: APIRequestContext): Promise<string> {
     headers: { Origin: ORIGIN },
     multipart: { visibility: 'public', file: { name: `cover-${stamp}.png`, mimeType: 'image/png', buffer: png } },
   })
-  expect(res.ok(), await res.text()).toBeTruthy()
-  const media = await res.json() as { id: string }
+  // The same bytes again (a rerun on this database): the library answers with the existing file.
+  const body = await res.json() as { id?: string, error?: { code: string, details: { media: { id: string } } } }
+  expect(res.ok() || body.error?.code === 'duplicate', JSON.stringify(body)).toBeTruthy()
+  const media = { id: body.id ?? body.error!.details.media.id }
+  // Processed by the media worker before it can be used.
+  await expect.poll(async () => (await admin(request, 'GET', `/media/status?ids=${media.id}`))[0].status, { timeout: 30_000 }).toBe('ready')
   await admin(request, 'PUT', `/media/${media.id}/texts`, { translations: { fr: { alt_text: 'Tente au coucher du soleil' }, en: { alt_text: 'Tent at sunset' }, ar: { alt_text: 'خيمة عند الغروب' } } })
   return media.id
 }
@@ -193,16 +201,20 @@ test('renaming the activity slug redirects the old address (301)', async ({ page
 })
 
 test('the presentation video is uploaded in the editor, a .mov is refused, and the page shows it', async ({ page, request }) => {
+  // Without ffmpeg (here) the media worker cannot process videos either: CI and the worker image have it.
+  test.skip(spawnSync('ffmpeg', ['-version']).status !== 0, 'ffmpeg is not installed on this machine')
   await page.goto(`/admin/catalog/activities/${activityId}?tab=media`)
   await ready(page)
   const field = page.getByTestId('media-field').filter({ hasText: 'Vidéo de présentation' })
-  await expect(field.getByTestId('media-field-hint')).toContainText('MP4 (H.264) ou WebM, 100 Mo max.')
+  await expect(field.getByTestId('media-field-hint')).toContainText('MP4 (H.264) ou WebM, 200 Mo max.')
   const input = field.locator('input[type="file"]')
   const mov = Buffer.concat([Buffer.from('\0\0\0\x14ftypqt  \0\0\0\0qt  ', 'binary'), Buffer.alloc(2048)])
   await input.setInputFiles({ name: 'IMG_0042.MOV', mimeType: 'video/quicktime', buffer: mov })
   await expect(field.getByRole('alert')).toContainText('Exportez la vidéo en MP4 (H.264)')
-  const mp4 = Buffer.concat([Buffer.from('\0\0\0\x20ftypisom\0\0\x02\0isomiso2avc1mp41', 'binary'), Buffer.alloc(4096)])
-  await input.setInputFiles({ name: `quad-${stamp}.mp4`, mimeType: 'video/mp4', buffer: mp4 })
+  // A real H.264 video: the media worker checks its codec and takes its poster frame.
+  const file = join(tmpdir(), `quad-${stamp}.mp4`)
+  execFileSync('ffmpeg', ['-v', 'error', '-f', 'lavfi', '-i', 'testsrc=duration=2:size=640x360:rate=10', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-y', file])
+  await input.setInputFiles({ name: `quad-${stamp}.mp4`, mimeType: 'video/mp4', buffer: readFileSync(file) })
   await expect(field.getByTestId('media-field-video')).toContainText(`quad-${stamp}.mp4`)
   await page.getByTestId('catalog-save').click()
   await expect(page.getByText('Enregistré', { exact: true }).first()).toBeVisible()

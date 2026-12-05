@@ -22,10 +22,13 @@ export async function ready(page: Page) {
   await page.waitForLoadState('networkidle')
 }
 
-export async function noSeriousA11yIssues(page: Page) {
+/** `exclude`: CSS selectors left out (e.g. a part of the layout checked elsewhere). */
+export async function noSeriousA11yIssues(page: Page, exclude: string[] = []) {
   // Measured at rest: a dialog fading in has translucent text, which would read as low contrast.
   await page.waitForFunction(() => document.getAnimations().every(a => a.playState !== 'running'))
-  const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()
+  let builder = new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+  for (const selector of exclude) builder = builder.exclude(selector)
+  const results = await builder.analyze()
   const serious = results.violations.filter(v => v.impact === 'serious' || v.impact === 'critical')
   expect(serious.map(v => `${v.id} ${v.nodes.slice(0, 2).map(n => n.target.join(' ')).join(' | ')}`)).toEqual([])
 }

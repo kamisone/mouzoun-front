@@ -16,9 +16,16 @@ const api = useAdminApi()
 const toast = useToast()
 const { codes, defaultCode, dir } = useAdminLocales()
 const drafts = ref<Record<string, Record<CatalogLocale, string>>>({})
-watch(() => [props.ids, props.known] as const, () => {
+watch(() => [props.ids, props.known] as const, async () => {
   for (const id of props.ids) {
-    if (!drafts.value[id]) drafts.value[id] = { ...Object.fromEntries(codes.value.map(l => [l, ''])), ...(props.known[id]?.alt ?? {}) } as Record<CatalogLocale, string>
+    if (drafts.value[id]) continue
+    let alt: Partial<Record<CatalogLocale, string>> | undefined = props.known[id]?.alt
+    // Picked after the page loaded (the picker may have just saved its alt text): ask the library.
+    if (!alt) {
+      const detail = await api.library.detail(id).catch(() => null)
+      alt = Object.fromEntries(Object.entries(detail?.translations ?? {}).map(([l, x]) => [l, x.alt_text ?? ''])) as Partial<Record<CatalogLocale, string>>
+    }
+    drafts.value[id] = { ...Object.fromEntries(codes.value.map(l => [l, ''])), ...alt } as Record<CatalogLocale, string>
   }
 }, { immediate: true, deep: true })
 const saving = ref<string | null>(null)

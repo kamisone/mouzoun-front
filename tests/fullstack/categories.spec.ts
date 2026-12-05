@@ -56,8 +56,13 @@ test('a category from creation to deletion', async ({ page, request }) => {
   }
   // Cover from the media library, with its alt texts.
   await page.getByRole('button', { name: 'Choisir dans la médiathèque' }).first().click()
-  await page.getByRole('button', { name: 'oasis.jpg' }).click()
-  await page.keyboard.press('Escape')
+  const picker = page.getByRole('dialog', { name: 'Image de la catégorie' })
+  await picker.getByRole('option', { name: /oasis\.jpg/ }).first().click()
+  // The shared picker asks the French alt text of an image that has none.
+  const trayAlt = picker.getByTestId('tray-alt-oasis.jpg')
+  if (await trayAlt.isVisible()) await trayAlt.fill('Ruches dans l\'oasis')
+  await picker.getByTestId('picker-confirm').click()
+  await expect(picker).toBeHidden()
   for (const [l, alt] of [['FR', 'Ruches dans l\'oasis'], ['EN', 'Beehives in the oasis'], ['AR', 'خلايا النحل في الواحة']]) {
     await page.getByLabel(`Texte alternatif (${l})`).fill(alt!)
   }

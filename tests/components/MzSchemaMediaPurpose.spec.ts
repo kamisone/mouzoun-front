@@ -19,7 +19,7 @@ describe('builder media purposes', () => {
   it('the video section asks for a video file, MP4 or WebM', async () => {
     const wrapper = await mountSuspended(field('video', 'media_id', ['video']))
     expect(wrapper.find('[data-testid="media-field-title"]').text()).toBe('Fichier vidéo')
-    expect(wrapper.find('[data-testid="media-field-hint"]').text()).toContain('MP4 (H.264) ou WebM, 100 Mo max.')
+    expect(wrapper.find('[data-testid="media-field-hint"]').text()).toContain('MP4 (H.264) ou WebM, 200 Mo max.')
     expect(wrapper.find('[data-testid="media-field-upload"]').text()).toBe('Choisir la vidéo')
     expect(wrapper.find('input[type="file"]').attributes('accept')).toBe('video/mp4,video/webm')
   })

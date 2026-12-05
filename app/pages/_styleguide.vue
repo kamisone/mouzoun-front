@@ -53,7 +53,7 @@ const gallery = computed(() => (['oasis', 'mint-tea', 'host', 'sunset-ripples', 
 const price = ref<number | null>(12050)
 const title = ref<Record<string, string>>({ fr: 'Tente nomade', en: 'Nomad tent', ar: '' })
 const dates = ref({ start: '2027-01-15', end: '2027-01-17' })
-const image = ref<{ id: string, url: string } | null>(null)
+const image = ref<string | undefined>()
 const email = ref('')
 const confirmOpen = ref(false)
 const drawerOpen = ref(false)
@@ -240,8 +240,8 @@ const columns: TableColumn<Row>[] = [
         <MzFormField name="dates" label="MzDateRangePicker">
           <MzDateRangePicker v-model="dates" min="2026-11-11" />
         </MzFormField>
-        <MzFormField name="image" label="MzImagePicker" help="Uploads through the media API (staff session needed).">
-          <MzImagePicker v-model="image" label="Cover" />
+        <MzFormField name="image" label="MzMediaField" help="The shared media field: picker, upload, edit (staff session needed).">
+          <MzMediaField v-model="image" purpose="cover" />
         </MzFormField>
         <UAlert title="Calm error state" description="Shown under a field or form, never shouting." color="error" variant="subtle" icon="i-lucide-circle-alert" />
       </UForm>

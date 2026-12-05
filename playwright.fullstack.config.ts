@@ -69,6 +69,9 @@ export default defineConfig({
     { name: 'seo', testMatch: /seo\.spec\.ts/, dependencies: ['setup'], use: { ...desktop, storageState: staffState } },
     // Catalogue editors (products, pricing and inventory write: manager or super_admin).
     { name: 'catalog', testMatch: /catalog\.spec\.ts/, dependencies: ['setup'], use: { ...desktop, storageState: staffState } },
+    // Médiathèque: uploads, picker, uses, "Remplacer partout", trash, replacement, axe, RTL
+    // (media.read/write/delete, products.write: manager). Needs the media worker (stack.sh api).
+    { name: 'media', testMatch: /\/media\.spec\.ts/, dependencies: ['setup'], use: { ...desktop, storageState: staffState } },
     // Page builder: the staff account needs content.publish (manager or super_admin).
     { name: 'builder', testMatch: /builder\.spec\.ts/, dependencies: ['setup'], use: { ...desktop, viewport: { width: 1600, height: 1000 }, storageState: staffState } },
     ...(process.env.STRIPE_E2E === '1'

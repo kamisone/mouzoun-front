@@ -2,6 +2,7 @@ import { shopAdminApi } from '~/utils/shop-admin-api'
 import { catalogAdminApi } from '~/utils/catalog-admin-api'
 import { seoAdminApi } from '~/utils/seo-admin-api'
 import { i18nAdminApi } from '~/utils/i18n-admin-api'
+import { mediaAdminApi } from '~/utils/media-admin-api'
 import type { LegalEntityForm, LegalEntityResponse } from '~/utils/legal-entity'
 import type { Media, MediaKind, MediaVisibility, Paginated, User } from '~/utils/types'
 import type { PaymentOption, RegisterGuest, TripItem, TripQuote } from '~/utils/booking-types'
@@ -36,6 +37,8 @@ export function useAdminApi() {
     seo: seoAdminApi(http),
     /** Languages (Langues), translation status, per-language publication, Traductions. */
     i18n: i18nAdminApi(http),
+    /** The Médiathèque: browsing, detail, folders, tags, uses, trash, replacements. */
+    library: mediaAdminApi(http),
     /** Machine translation of admin content: the source locale's fields → every other locale. */
     translations: {
       generate: (body: { fields: Record<string, string>, html?: string[], source_locale?: string, targets?: string[] }) =>
@@ -175,13 +178,22 @@ export function useAdminApi() {
       /** Alt text, title and caption per language (an empty string clears a field). */
       texts: (id: string, translations: Record<string, { alt_text?: string, title?: string, caption?: string }>) =>
         http<{ id: string, translations: Record<string, { alt_text: string | null, title: string | null, caption: string | null }> }>(`/media/${id}/texts`, { method: 'PUT', body: { translations } }),
-      /** Multipart: the API checks the file and writes it to the bucket with its ACL. */
-      upload: (file: File, visibility: MediaVisibility) => {
+      /**
+       * Multipart: the API checks the file and queues it for the media worker (202, `processing`).
+       * 409 `duplicate` (with the existing file) unless `allowDuplicate`.
+       */
+      upload: (file: File, visibility: MediaVisibility, options: { folderId?: string, allowDuplicate?: boolean } = {}) => {
         const body = new FormData()
         body.append('visibility', visibility)
+        if (options.folderId) body.append('folder_id', options.folderId)
+        if (options.allowDuplicate) body.append('allow_duplicate', 'true')
         body.append('file', file, file.name)
         return http<Media>('/media', { method: 'POST', body })
       },
+      /** Statuses of uploads being processed (polled until `ready` or `failed`). */
+      statuses: (ids: string[]) => http<Media[]>('/media/status', { query: { ids: ids.join(',') } }),
+      /** A failed upload processed again. */
+      retry: (id: string) => http<Media>(`/media/${id}/retry`, { method: 'POST' }),
     },
   }
 }

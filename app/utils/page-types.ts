@@ -19,6 +19,20 @@ export interface MediaView {
   /** CSS object-position from the focal point ("40% 60%"). */
   position: string | null
   alt: string | null
+  /** `<url> <w>w, ...` per format (empty when not generated). */
+  srcset_avif?: string
+  srcset_webp?: string
+  /** Background while the image loads. */
+  dominant_color?: string | null
+  /** Focal point [x, y] in 0–1. */
+  focal?: [number, number]
+  decorative?: boolean
+  title?: string | null
+  caption?: string | null
+  credit?: string | null
+  /** Videos: the still frame. */
+  poster?: string | null
+  duration?: number | null
 }
 
 // ---- Gallery section ----------------------------------------------------------------------------

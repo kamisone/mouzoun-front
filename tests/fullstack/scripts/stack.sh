@@ -3,10 +3,12 @@
 # and the real API on :18090 with test-only settings. Never touches the development database.
 #
 #   tests/fullstack/scripts/stack.sh prepare   # (re)create the database, seed it, create the staff account
-#   tests/fullstack/scripts/stack.sh api       # run the API in the foreground (Ctrl-C to stop)
+#   tests/fullstack/scripts/stack.sh api       # run the API and the media worker (Ctrl-C to stop)
 #   tests/fullstack/scripts/stack.sh drop      # drop the database
 #
-# Build the binaries first: (cd back && cargo build --bin mouzoun-api --bin seed_dev).
+# Build the binaries first: (cd back && cargo build --bin mouzoun-api --bin media_worker --bin seed_dev).
+# Uploads are processed by the media worker: HEIC, video and PDF files need libheif, ffmpeg and
+# poppler on this machine (`brew install libheif ffmpeg poppler`), photos need nothing.
 # Variables: E2E_DB (default mouzoun_e2e), E2E_REDIS_DB (default 11), E2E_STAFF_EMAIL,
 # E2E_STAFF_PASSWORD, PG_CONTAINER (default mouzoun-postgres-1), REDIS_CONTAINER (default
 # mouzoun-redis-1). `prepare` also empties the test's Redis index (never another one), so no
@@ -53,7 +55,10 @@ case "${1:-}" in
     ;;
   api)
     cd "$BACK"
-    exec ./target/debug/mouzoun-api
+    ./target/debug/media_worker &
+    WORKER=$!
+    trap 'kill "$WORKER" 2>/dev/null || true' EXIT INT TERM
+    ./target/debug/mouzoun-api
     ;;
   drop)
     psql_c "dropdb -U \"\$POSTGRES_USER\" --if-exists $E2E_DB"
