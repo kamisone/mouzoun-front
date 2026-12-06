@@ -11,7 +11,7 @@
 The suite runs against a throwaway database, never the development one:
 
 ```sh
-(cd ../back && cargo build --bin mouzoun-api --bin seed_dev)
+(cd ../back && cargo build --bin mouzoun-api --bin media_worker --bin seed_dev --bin mouzoun-cli)
 export E2E_STAFF_EMAIL=e2e-staff@mouzoun.test E2E_STAFF_PASSWORD='…'
 tests/fullstack/scripts/stack.sh prepare   # new database `mouzoun_e2e`, seed, staff account, empties Redis index 11
 tests/fullstack/scripts/stack.sh api       # API on :18090 (leave it running)
@@ -65,6 +65,15 @@ The `shop` fixture (`tests/fullstack/fixtures.ts`) does this for the shop:
 - After the test, even a failed one, everything recorded goes back: the mode, the legal entity,
   the tax-rate confirmations, the settings and the products' food information. So `shop.spec.ts`
   always starts from the seed's placeholders and can check that opening is refused.
+
+The guest reviews spec (`reviews.spec.ts`, project `reviews`) turns review requests on for its
+tests: it confirms the go-live review items and sets a Google Place ID in `beforeAll`, and
+`afterAll` puts the settings and the confirmations back as they were. It runs the request job
+through `stack.sh cli mouzoun-cli reviews run-requests --at <time>`, as if a few days after each
+stay. It also uses `stack.sh cli seed_dev complete <reference>` to end a stay the test booked. Its
+report test sends one public report, and reports are limited to 5 per hour per client. Run the
+spec more than five times within an hour and that test fails until `stack.sh prepare` empties the
+Redis index again.
 
 Every spec that needs a shop mode declares it: `shop`, `shop-section`, `categories` and `seo`
 (`catalog_only`). Data a spec creates uses names unique to the run (time-based stamps). The

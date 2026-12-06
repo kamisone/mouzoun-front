@@ -12,6 +12,7 @@ const route = useRoute()
 const { t } = useI18n()
 const admin = useAdminApi()
 const toast = useToast()
+const { user } = useAuth()
 const { money } = useMoney()
 const { date, dateRange, dateTime } = useDate()
 
@@ -102,6 +103,16 @@ const resendItems = computed(() => [
           </UDropdownMenu>
         </template>
         <UButton v-if="can?.cancel && ['pending', 'awaiting_payment', 'confirmed'].includes(s!)" :label="t('admin.bookings.cancel')" color="error" variant="ghost" @click="cancelOpen = true" />
+        <UButton
+          v-if="s === 'completed' && user?.permissions.includes('reviews.moderate')"
+          :label="t('admin.reviews.requests.askForBooking')"
+          icon="i-lucide-message-square-quote"
+          color="neutral"
+          variant="outline"
+          :loading="busy === 'review'"
+          data-testid="booking-review-request"
+          @click="act('review', () => admin.reviews.requestForBooking(id), t('admin.reviews.requests.askedForBooking'))"
+        />
       </template>
     </MzPageHeader>
 

@@ -1,4 +1,5 @@
 import type { MediaView } from '~/utils/page-types'
+import type { ProductReviews } from '~/utils/review-types'
 /** Types of the shop API (`/v1/shop`, `/v1/admin/shop`). Money is integer cents. */
 
 export type ShopStatus = 'closed' | 'catalog_only' | 'open'
@@ -202,7 +203,8 @@ export interface ShopProduct {
   season: { from: string | null, until: string | null }
   origin_place: { name: string, slug: string | null } | null
   crop: { name: string, harvest_months: number[] } | null
-  reviews: { average: number | null, count: number, latest: { author: string, rating: number, title: string | null, body: string | null, verified: boolean, date: string }[] }
+  /** Summary, first page and structured data (services/reviews/public.rs `ProductBlock`). */
+  reviews: ProductReviews
   related: { id: string, name: string, slug: string, image_url: string | null, price_min_minor: number | null }[]
   slugs: Record<string, string>
   max_quantity: number

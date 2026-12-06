@@ -131,7 +131,8 @@
       "cookies": "Cookies",
       "withdrawal": "Droit de rétractation",
       "shipping": "Livraison et retours"
-    }
+    },
+    "reviews": "Avis des voyageurs"
   },
   "price": {
     "free": "Gratuit",
@@ -840,7 +841,10 @@
         "content": "Textes en français, anglais et arabe",
         "payments": "Paiement en ligne",
         "payments_verified": "Paiement en ligne vérifié",
-        "emails": "Envoi des e-mails"
+        "emails": "Envoi des e-mails",
+        "review_templates": "Avis : e-mails vérifiés",
+        "review_policy": "Avis : page « Comment nous recueillons les avis » vérifiée",
+        "review_requests": "Avis : demandes d'avis activées"
       },
       "help": {
         "prices": "Chaque hébergement et activité publié a un prix actif en euros.",
@@ -849,7 +853,10 @@
         "content": "Nom et description courte de chaque prestation, tarifs et politiques d'annulation, dans chaque langue.",
         "payments": "Un prestataire de paiement est configuré (Stripe).",
         "payments_verified": "Clés de production et webhook reçu.",
-        "emails": "Les confirmations partent vraiment (serveur SMTP)."
+        "emails": "Les confirmations partent vraiment (serveur SMTP).",
+        "review_templates": "Lisez la demande d'avis, le rappel, la publication, le refus et la réponse dans chaque langue, puis confirmez.",
+        "review_policy": "Relisez la page dans chaque langue (délais, modération, motifs de refus, conservation), puis confirmez.",
+        "review_requests": "En dernier : activez les demandes dans Paramètres › Avis. Possible seulement après les deux vérifications."
       },
       "details": {
         "noPlan": "Aucun tarif public actif",
@@ -882,6 +889,24 @@
         "live": "Stripe en production",
         "lastWebhook": "Dernier webhook reçu le {date}.",
         "noWebhookYet": "Aucun webhook reçu pour l'instant."
+      },
+      "reviews": {
+        "title": "Avis clients",
+        "intro": "Facultatif pour ouvrir les réservations. Dans l'ordre : les e-mails, la page de politique, puis les demandes.",
+        "openTemplates": "Ouvrir les e-mails",
+        "openPolicy": "Ouvrir les pages",
+        "openSettings": "Paramètres › Avis",
+        "confirm": "J'ai vérifié chaque langue",
+        "unconfirm": "Annuler la vérification",
+        "waitForChecks": "Vérifiez d'abord les e-mails et la page de politique.",
+        "details": {
+          "template": "Modèle {code} : {locale} manquant",
+          "unchecked": "Pas encore vérifié",
+          "page": "La page de politique n'existe pas (mouzoun-cli reviews policy-page)",
+          "unpublished": "La page de politique n'est pas publiée",
+          "locale": "Page de politique : {locale} manquant",
+          "requests_off": "Les demandes d'avis sont désactivées"
+        }
       }
     },
     "builder": {
@@ -3281,6 +3306,389 @@
       "sendTest": "Envoyer un test",
       "testSent": "Test envoyé à {to}",
       "testFailed": "Envoi du test impossible"
+    },
+    "reviews": {
+      "title": "Avis clients",
+      "intro": "Les avis publiés sont ceux de nos clients, tels qu'ils les ont écrits. On ne rejette jamais un avis parce qu'il est négatif.",
+      "nav": {
+        "moderation": "Modération",
+        "settings": "Paramètres"
+      },
+      "tabs": {
+        "pending": "À modérer",
+        "approved": "Publiés",
+        "rejected": "Rejetés",
+        "reported": "Signalés",
+        "all": "Tous"
+      },
+      "status": {
+        "pending": "À modérer",
+        "approved": "Publié",
+        "rejected": "Rejeté",
+        "spam": "Spam",
+        "archived": "Archivé"
+      },
+      "subject": {
+        "camp": "Le camp",
+        "product": "Une offre"
+      },
+      "stars": "{n} étoile(s) sur 5",
+      "featured": "Mis en avant",
+      "verified": "Vérifié",
+      "replied": "Répondu",
+      "columns": {
+        "rating": "Note",
+        "review": "Avis",
+        "subject": "Sujet",
+        "author": "Auteur",
+        "date": "Reçu le",
+        "status": "Statut"
+      },
+      "filters": {
+        "search": "Rechercher dans les avis, noms, e-mails…",
+        "anyRating": "Toutes les notes",
+        "low": "3 étoiles ou moins",
+        "anySubject": "Tous les sujets",
+        "anyLang": "Toutes les langues",
+        "lang": "Langue",
+        "anyReply": "Réponse : toutes",
+        "withReply": "Avec réponse",
+        "withoutReply": "Sans réponse",
+        "reply": "Réponse",
+        "anySource": "Toutes les sources",
+        "website": "Formulaire du site",
+        "source": "Source",
+        "photos": "Avec photos",
+        "from": "Du",
+        "to": "Au"
+      },
+      "empty": {
+        "pending": "Aucun avis à modérer. Bravo !",
+        "other": "Aucun avis ne correspond à ces filtres."
+      },
+      "actions": {
+        "publish": "Publier",
+        "reject": "Rejeter",
+        "unpublish": "Dépublier",
+        "spam": "Spam",
+        "feature": "Mettre en avant",
+        "unfeature": "Ne plus mettre en avant",
+        "delete": "Supprimer définitivement"
+      },
+      "done": {
+        "published": "Avis publié",
+        "rejected": "Avis rejeté, l'auteur est prévenu",
+        "unpublished": "Avis dépublié, l'auteur est prévenu",
+        "spam": "Marqué comme spam",
+        "deleted": "Avis supprimé",
+        "noteSaved": "Note interne enregistrée",
+        "replySaved": "Réponse enregistrée",
+        "replyEmailed": "Réponse publiée, l'auteur est prévenu par e-mail",
+        "replyDeleted": "Réponse supprimée"
+      },
+      "reasons": {
+        "insult": "Propos injurieux ou discriminatoires",
+        "personal_data": "Données personnelles",
+        "off_topic": "Hors sujet",
+        "spam": "Publicité ou contenu répété",
+        "conflict_of_interest": "Conflit d'intérêts",
+        "not_genuine": "Expérience non vécue",
+        "duplicate": "Doublon",
+        "other": "Autre (politique de publication)"
+      },
+      "reasonHints": {
+        "insult": "Insultes, propos haineux ou discriminatoires. Une critique, même sévère, n'en est pas une.",
+        "personal_data": "Nom complet, téléphone, e-mail, adresse d'une personne. L'auteur reçoit un lien pour corriger son avis pendant 14 jours.",
+        "off_topic": "L'avis ne parle pas du séjour, de l'activité ou du produit.",
+        "spam": "Publicité, liens, texte répété ou sans rapport.",
+        "conflict_of_interest": "Écrit par l'équipe, un proche, un partenaire ou un concurrent.",
+        "not_genuine": "Aucune expérience vécue derrière cet avis (à vérifier avant de rejeter).",
+        "duplicate": "La même personne a déjà publié un avis sur cette expérience.",
+        "other": "À expliquer dans la note : l'auteur doit comprendre la raison."
+      },
+      "reject": {
+        "title": "Rejeter l'avis",
+        "bulkTitle": "Rejeter {n} avis",
+        "unpublishTitle": "Dépublier l'avis",
+        "rule": "Rappel de la règle",
+        "ruleText": "On ne rejette jamais un avis parce qu'il est négatif. Seuls les motifs de la politique de publication sont valables.",
+        "reason": "Motif",
+        "choose": "Choisir un motif",
+        "note": "Message à l'auteur",
+        "noteHelp": "Prérempli dans la langue de l'auteur ({locale}), modifiable.",
+        "email": "L'auteur reçoit un e-mail avec le motif et ce message.",
+        "unpublishEmail": "L'avis est retiré du site ; l'auteur reçoit un e-mail avec le motif et ce message."
+      },
+      "spam": {
+        "title": "Marquer comme spam ?",
+        "text": "L'avis est retiré sans e-mail à l'auteur, et ses photos sont supprimées. À réserver aux contenus automatisés ou publicitaires."
+      },
+      "delete": {
+        "title": "Supprimer définitivement cet avis ?",
+        "text": "L'avis, ses photos et sa réponse sont effacés. À utiliser pour une demande d'effacement ; sinon, préférez Rejeter."
+      },
+      "detail": {
+        "title": "Avis de {name}",
+        "loading": "Avis",
+        "received": "reçu le {date}",
+        "experience": "expérience du {date}",
+        "authorName": "Nom complet : {name} (non publié)",
+        "ratingOnly": "Note seule, sans texte.",
+        "neverEdit": "L'équipe ne modifie jamais le texte ni la note d'un avis : publiez-le, rejetez-le avec un motif ou répondez-y.",
+        "rejectedFor": "Rejeté : {reason}",
+        "internalNote": "Note interne",
+        "internalNoteHelp": "Visible par l'équipe seulement.",
+        "context": "Contexte",
+        "booking": "Réservation",
+        "bookingHidden": "Lié à une réservation (accès réservations requis pour la voir).",
+        "order": "Commande",
+        "request": "Demande d'avis"
+      },
+      "photos": {
+        "title": "Photos ({n})",
+        "status": {
+          "pending": "À modérer",
+          "approved": "Approuvée",
+          "rejected": "Masquée"
+        },
+        "public": "Publique",
+        "private": "Privée",
+        "reusable": "Réutilisable",
+        "approve": "Approuver",
+        "hide": "Masquer",
+        "hidden": "Photo masquée et supprimée",
+        "processing": "Traitement en cours…",
+        "removed": "Photo supprimée",
+        "alt": "Texte alternatif",
+        "altSaved": "Texte alternatif enregistré",
+        "allowReuse": "Autoriser la réutilisation",
+        "reuseTitle": "Réutiliser cette photo ailleurs sur le site ?",
+        "reuseText": "La photo rejoint la médiathèque et peut illustrer d'autres pages. Le client doit l'avoir accepté (par écrit, e-mail ou message).",
+        "guestAgreed": "Le client a accepté que sa photo soit réutilisée",
+        "reused": "Photo disponible dans la médiathèque",
+        "help": "Les photos approuvées deviennent publiques avec l'avis, dans le dossier « Avis clients ». Une photo masquée est supprimée et ne revient pas."
+      },
+      "reply": {
+        "title": "Réponse publique",
+        "onlyPublished": "On répond une fois l'avis publié.",
+        "template": "Partir d'un modèle",
+        "locale": "Langue de la réponse",
+        "noEmail": "pas d'e-mail",
+        "emailOnce": "l'auteur sera prévenu par e-mail (une seule fois)",
+        "delete": "Supprimer la réponse",
+        "deleteTitle": "Supprimer la réponse publique ?",
+        "publish": "Publier la réponse",
+        "update": "Mettre à jour",
+        "help": "Texte simple, 2 000 caractères. Remerciez, répondez aux points précis, sans données personnelles."
+      },
+      "related": {
+        "title": "Avis liés",
+        "sameRequest": "même demande",
+        "sameCustomer": "même client",
+        "sameEmail": "même e-mail",
+        "sameIp": "même connexion"
+      },
+      "reports": {
+        "title": "Signalements",
+        "reason": "Motif du signalement",
+        "dismiss": "Classer",
+        "act": "Dépublier l'avis",
+        "dismissed": "Signalement classé",
+        "actioned": "Avis dépublié, signalements clos",
+        "status": {
+          "open": "Ouvert",
+          "dismissed": "Classé",
+          "actioned": "Traité",
+          "all": "Tous"
+        }
+      },
+      "bulk": {
+        "selected": "{n} avis sélectionné(s)",
+        "selectAll": "Tout sélectionner",
+        "select": "Sélectionner l'avis de {name}",
+        "clear": "Désélectionner",
+        "done": "{n} avis traité(s)",
+        "skipped": "{n} ignoré(s) (état incompatible)"
+      },
+      "alerts": {
+        "label": "Alertes e-mail",
+        "help": "Nouveaux avis : résumé toutes les heures, tout de suite pour 1–2 étoiles.",
+        "on": "Alertes activées",
+        "off": "Alertes désactivées"
+      },
+      "manual": {
+        "add": "Ajouter un avis",
+        "label": "Avis recueilli sur place",
+        "title": "Ajouter un avis recueilli sur place",
+        "description": "Livre d'or, carte ou message : recopiez l'avis tel quel. Il passe par la modération comme les autres.",
+        "subject": "Sujet",
+        "displayName": "Nom affiché",
+        "displayNameHelp": "Prénom et initiale, par exemple « Camille D. ».",
+        "country": "Pays (code)",
+        "locale": "Langue de l'avis",
+        "rating": "Note",
+        "reviewTitle": "Titre (facultatif)",
+        "body": "Texte de l'avis",
+        "bodyHelp": "Recopié mot pour mot, sans correction.",
+        "experienceDate": "Date de l'expérience",
+        "booking": "Référence de réservation",
+        "bookingHelp": "Facultatif : l'avis est alors « Vérifié ».",
+        "consent": "Le client a accepté la publication de son avis",
+        "consentHelp": "Obligatoire : sans accord, l'avis ne peut pas être ajouté.",
+        "shownAs": "L'avis sera présenté comme « Avis recueilli sur place ».",
+        "optional": "Facultatif",
+        "created": "Avis ajouté, à modérer",
+        "fieldError": "Valeur refusée ({code})"
+      },
+      "requests": {
+        "title": "Demandes d'avis",
+        "tab": "Demandes",
+        "intro": "Une demande par séjour terminé ou commande livrée, envoyée après le séjour, avec un rappel au plus.",
+        "search": "E-mail, nom ou référence",
+        "anyStatus": "Tous les statuts",
+        "guest": "Client",
+        "source": "Réservation / commande",
+        "timeline": "Suivi",
+        "scheduled": "Prévue le",
+        "sent": "Envoyée le",
+        "reminded": "Rappel le",
+        "opened": "Ouverte le",
+        "completed": "Avis reçu le",
+        "expires": "Expire le",
+        "resend": "Renvoyer",
+        "resent": "Demande renvoyée à {email}",
+        "resendHelp": "Un seul renvoi par demande ; jamais aux adresses de la liste « Ne plus écrire ».",
+        "askForBooking": "Demander un avis",
+        "askedForBooking": "Demande d'avis programmée",
+        "status": {
+          "scheduled": "Programmée",
+          "sent": "Envoyée",
+          "reminded": "Relancée",
+          "opened": "Ouverte",
+          "completed": "Avis reçu",
+          "expired": "Expirée",
+          "cancelled": "Annulée",
+          "suppressed": "Bloquée (ne plus écrire)",
+          "bounced": "Adresse en échec"
+        }
+      },
+      "suppressions": {
+        "tab": "Ne plus écrire",
+        "intro": "Ces adresses ne reçoivent plus de demandes d'avis (désinscription, plainte, échec ou effacement). Les échecs d'envoi ne sont pas encore ajoutés automatiquement.",
+        "email": "Adresse",
+        "reason": "Raison",
+        "since": "Depuis",
+        "listed": "Ne plus écrire",
+        "remove": "Retirer de la liste",
+        "removeTitle": "Retirer {email} de la liste ?",
+        "removeText": "Les demandes d'avis pourront de nouveau être envoyées à cette adresse. À faire uniquement à la demande de la personne.",
+        "personAsked": "La personne l'a demandé elle-même",
+        "removed": "Adresse retirée de la liste",
+        "reasons": {
+          "unsubscribed": "Désinscription",
+          "bounced": "Adresse en échec",
+          "complaint": "Plainte",
+          "erasure": "Effacement des données"
+        }
+      },
+      "history": {
+        "title": "Historique",
+        "actions": {
+          "submitted": "Avis reçu",
+          "created": "Ajouté par l'équipe",
+          "updated": "Modifié par l'auteur",
+          "published": "Publié",
+          "rejected": "Rejeté",
+          "unpublished": "Dépublié",
+          "spam": "Marqué spam",
+          "featured": "Mis en avant",
+          "unfeatured": "Retiré de la mise en avant",
+          "noted": "Note interne",
+          "photo_moderated": "Photo modérée",
+          "reply_created": "Réponse publiée",
+          "reply_updated": "Réponse modifiée",
+          "reply_deleted": "Réponse supprimée",
+          "deleted": "Supprimé"
+        }
+      },
+      "widget": {
+        "open": "Voir les avis",
+        "average": "Note moyenne (12 mois)",
+        "reports": "Signalements",
+        "responseRate": "Taux de réponse",
+        "funnel": "90 derniers jours : {sent} demande(s) envoyée(s), {opened} ouverte(s), {completed} avis reçu(s).",
+        "low": "Dernières notes basses"
+      },
+      "settings": {
+        "title": "Paramètres des avis",
+        "intro": "Lien Google, modèles de réponse et affichage des avis.",
+        "readOnly": "Lecture seule : seuls les administrateurs modifient ces paramètres.",
+        "saved": "Paramètres enregistrés",
+        "google": "Avis › Google",
+        "googleIntro": "Après leur avis, les clients voient un lien pour le publier aussi sur Google, quelle que soit leur note.",
+        "placeIdHelp": "Identifiant de votre fiche Google (commence par ChIJ). Trouvez-le avec l'outil « Place ID Finder » de Google.",
+        "reviewUrl": "Lien « Demander des avis »",
+        "reviewUrlHelp": "Dans votre fiche Google : « Demander des avis » › copier le lien (https://g.page/r/…/review). Il remplace le lien construit avec le Place ID.",
+        "testLink": "Tester le lien",
+        "testLinkHelp": "Ouvre la page Google que verront les clients.",
+        "noLink": "Renseignez le Place ID ou le lien pour proposer Google.",
+        "profileUrl": "Lien de la fiche Google",
+        "profileUrlHelp": "Lien Google Maps de la fiche (https://maps.app.goo.gl/…), pour « Voir nos avis sur Google ».",
+        "showLink": "Afficher « Voir nos avis sur Google »",
+        "showLinkHelp": "Sur la page des avis, à côté de nos propres avis.",
+        "ratingIntro": "Note Google recopiée à la main (rien n'est lu chez Google). Elle est affichée à part, jamais mélangée à nos avis.",
+        "rating": "Note Google",
+        "count": "Nombre d'avis Google",
+        "updatedOn": "Relevée le",
+        "stale": "La note Google date de plus de {days} jours : mettez-la à jour ou videz les champs.",
+        "selfServing": "Google n'affiche pas d'étoiles pour les avis qu'un établissement publie sur son propre site (règle des avis « auto-promotionnels ») : nos données structurées restent valides, mais n'attendez pas d'étoiles dans les résultats pour le camp.",
+        "replies": "Réponses",
+        "replyEmail": "Prévenir l'auteur à la première réponse",
+        "replyEmailHelp": "Un seul e-mail par avis.",
+        "templatesHelp": "Points de départ pour répondre, jamais envoyés automatiquement. Écrivez {'{name}'} pour le nom affiché.",
+        "templateLabel": "Nom du modèle",
+        "templateBody": "Texte du modèle",
+        "addTemplate": "Ajouter un modèle",
+        "display": "Demandes et affichage",
+        "requestsEnabled": "Envoyer les demandes d'avis",
+        "requestsEnabledHelp": "Après chaque séjour terminé. À activer une fois les modèles d'e-mail et la page de politique relus.",
+        "photosEnabled": "Accepter les photos des clients",
+        "photosMax": "Photos par avis (max.)",
+        "minCount": "Avis minimum pour afficher la note",
+        "minCountHelp": "En dessous, la liste s'affiche sans note moyenne.",
+        "editHours": "Modification possible (heures)",
+        "editHoursHelp": "Durée pendant laquelle l'auteur peut modifier son avis.",
+        "errors": {
+          "invalid_place_id": "Place ID invalide",
+          "invalid_url": "Lien non reconnu",
+          "out_of_range": "Valeur hors limites",
+          "invalid": "Valeur invalide",
+          "in_the_future": "Date dans le futur",
+          "required": "La note Google demande aussi le nombre d'avis et la date",
+          "too_many": "20 modèles au plus",
+          "invalid_template": "Chaque modèle demande un nom, un texte et une langue active",
+          "unknown": "Paramètre inconnu"
+        },
+        "launchChecks": "Demandes d'avis non activées",
+        "launchChecksHelp": "Vérifiez d'abord les e-mails d'avis et la page de politique dans la liste d'ouverture des réservations."
+      },
+      "errors": {
+        "generic": "Action impossible, réessayez.",
+        "load": "Impossible de charger l'avis.",
+        "invalid_fields": "Vérifiez les champs signalés.",
+        "review_not_featurable": "Seul un avis publié avec un texte peut être mis en avant.",
+        "review_not_published": "L'avis doit être publié.",
+        "review_already_published": "Avis déjà publié.",
+        "review_already_rejected": "Avis déjà rejeté.",
+        "review_already_spam": "Avis déjà marqué spam.",
+        "photo_removed": "Une photo masquée ne peut pas revenir.",
+        "report_already_handled": "Signalement déjà traité.",
+        "review_request_already_resent": "Cette demande a déjà été renvoyée.",
+        "review_request_not_eligible": "Cette réservation ne peut pas recevoir de demande d'avis.",
+        "suppression_erasure": "Adresse effacée à la demande du client : elle reste dans la liste.",
+        "forbidden": "Vous n'avez pas l'autorisation.",
+        "not_found": "Introuvable."
+      }
     }
   },
   "error": {
@@ -3474,11 +3882,6 @@
       "relatedEyebrow": "Autour de votre séjour",
       "relatedStay": "Profitez pleinement de votre séjour",
       "related": "Vous aimerez aussi"
-    },
-    "reviews": {
-      "score": "{score} · {n} avis | {score} · {n} avis | {score} · {n} avis",
-      "rating": "{n}/5",
-      "verified": "Voyageur vérifié"
     },
     "stays": {
       "eyebrow": "Séjourner",
@@ -4341,8 +4744,6 @@
       "fromField": "Provenance : {place}",
       "related": "Vous aimerez aussi",
       "reviews": "Avis",
-      "reviewsCount": "{n} avis | {n} avis | {n} avis",
-      "verified": "Achat vérifié",
       "noReviews": "Pas encore d'avis.",
       "season": "Disponible du {from} au {until}",
       "producer": "Producteur : {name}",
@@ -4814,6 +5215,180 @@
           }
         }
       }
+    }
+  },
+  "reviews": {
+    "title": "Avis des voyageurs",
+    "pageTitle": "Avis des voyageurs",
+    "pageDescription": "Ce que disent nos hôtes du camp, des nuits sous la khaïma et des activités. Chaque avis vient d'un voyageur ayant séjourné ou acheté chez nous, et il est vérifié avant publication.",
+    "campReviews": "Avis sur le camp",
+    "campFallback": "Pas encore assez d'avis sur cette activité : voici ceux du camp.",
+    "outOf": "{average} sur 5, aucun avis | {average} sur 5, {count} avis | {average} sur 5, {count} avis",
+    "count": "aucun avis | {count} avis | {count} avis",
+    "none": "Pas encore d'avis publié.",
+    "histogram": "{stars} étoiles : {count} avis",
+    "filterStars": "Afficher les avis à {stars} étoiles",
+    "clearFilter": "Toutes les notes",
+    "criteria": {
+      "cleanliness": "Propreté",
+      "welcome": "Accueil",
+      "location": "Emplacement",
+      "comfort": "Confort",
+      "food": "Repas",
+      "value": "Rapport qualité-prix",
+      "guide": "Guide",
+      "organisation": "Organisation",
+      "quality": "Qualité"
+    },
+    "google": {
+      "see": "Voir nos avis sur Google",
+      "line": "{rating} ★ sur Google · {count} avis (au {date})",
+      "shareTitle": "Vous pouvez aussi partager votre expérience sur Google",
+      "shareText": "Les avis Google aident les voyageurs à nous trouver sur Maps.",
+      "shareButton": "Laisser un avis sur Google",
+      "copy": "Copier mon avis",
+      "copied": "Avis copié : collez-le sur Google."
+    },
+    "policy": "Comment nous recueillons les avis",
+    "sort": {
+      "label": "Trier",
+      "recent": "Les plus récents",
+      "highest": "Les mieux notés",
+      "lowest": "Les moins bien notés",
+      "photos": "Avec photos"
+    },
+    "languages": {
+      "label": "Langue",
+      "all": "Toutes les langues"
+    },
+    "subject": {
+      "label": "Sujet",
+      "all": "Tout",
+      "camp": "Le camp",
+      "product": "Hébergements et activités"
+    },
+    "verified": "Vérifié",
+    "verifiedHint": "Lié à une réservation ou une commande",
+    "source": {
+      "website": "Avis recueilli par Mouzoun",
+      "manual": "Avis recueilli sur place"
+    },
+    "experience": "Expérience : {month}",
+    "published": "Publié le {date}",
+    "readMore": "Lire la suite",
+    "readLess": "Réduire",
+    "reply": "Réponse de Mouzoun",
+    "incentive": "Avantage reçu : {text}",
+    "loadMore": "Voir plus d'avis",
+    "photosOf": "Photos de {name}",
+    "photo": "Photo {n} de {name}",
+    "traveller": {
+      "label": "Type de voyage",
+      "solo": "En solo",
+      "couple": "En couple",
+      "family": "En famille",
+      "friends": "Entre amis",
+      "group": "En groupe",
+      "business": "Voyage professionnel"
+    },
+    "stars": "{n} étoile sur 5 | {n} étoile sur 5 | {n} étoiles sur 5",
+    "rateLabel": "Note sur 5",
+    "report": {
+      "link": "Signaler",
+      "title": "Signaler cet avis",
+      "intro": "Dites-nous ce qui ne va pas. L'équipe vérifie chaque signalement.",
+      "reason": "Motif",
+      "reasons": {
+        "fake": "Faux avis ou conflit d'intérêts",
+        "offensive": "Propos injurieux ou discriminatoires",
+        "personal_data": "Données personnelles",
+        "other": "Autre"
+      },
+      "details": "Précisions (facultatif)",
+      "email": "Votre e-mail (facultatif, pour vous répondre)",
+      "send": "Envoyer le signalement",
+      "sent": "Merci, votre signalement a été transmis.",
+      "failed": "Le signalement n'a pas pu être envoyé. Réessayez."
+    },
+    "form": {
+      "metaTitle": "Votre avis",
+      "title": "Votre avis sur Mouzoun",
+      "intro": "Bonjour {name}, merci d'être venu·e. Votre avis aide les prochains voyageurs et toute l'équipe.",
+      "introAnonymous": "Merci d'être venu·e. Votre avis aide les prochains voyageurs et toute l'équipe.",
+      "overall": "Votre séjour à Mouzoun",
+      "criteria": "Dans le détail (facultatif)",
+      "titleLabel": "Titre (facultatif)",
+      "bodyLabel": "Votre avis",
+      "bodyPlaceholder": "Qu'avez-vous préféré ? Un conseil pour les prochains voyageurs ?",
+      "counter": "{n} / {max}",
+      "minChars": "Au moins {min} caractères",
+      "about": "À propos de vous",
+      "travellerType": "Vous avez voyagé",
+      "month": "Mois de l'expérience",
+      "products": "Notez aussi ce que vous avez fait (facultatif)",
+      "productCard": "Notez aussi : {name}",
+      "productBody": "Un mot sur {name} (facultatif)",
+      "productCriteria": "Dans le détail",
+      "photos": "Vos photos (facultatif)",
+      "photosHint": "Jusqu'à {max} photos (JPEG, PNG, WebP ou HEIC, 15 Mo au plus chacune). Elles sont publiées avec votre avis après vérification.",
+      "addPhotos": "Ajouter des photos",
+      "removePhoto": "Retirer la photo",
+      "photoProcessing": "Préparation…",
+      "photoFailed": "Photo refusée",
+      "photoTooLarge": "Cette photo dépasse 15 Mo.",
+      "photoType": "Seules les photos sont acceptées (JPEG, PNG, WebP, HEIC).",
+      "photoLimit": "Vous avez atteint le nombre maximal de photos.",
+      "displayName": "Nom affiché",
+      "displayNameHint": "Votre prénom et l'initiale de votre nom, par exemple « Camille D. ».",
+      "country": "Pays",
+      "noCountry": "Ne pas afficher",
+      "consent": "J'accepte que mon avis, mon prénom, l'initiale de mon nom et mon pays soient publiés sur le site de Mouzoun. Mon avis sera vérifié avant publication.",
+      "submit": "Envoyer mon avis",
+      "save": "Enregistrer les modifications",
+      "sending": "Envoi…",
+      "fixErrors": "Vérifiez les champs signalés.",
+      "errors": {
+        "required": "Ce champ est obligatoire.",
+        "too_short": "Votre avis doit faire au moins {min} caractères.",
+        "too_long": "Ce texte est trop long.",
+        "invalid": "Valeur non valide.",
+        "duplicate": "En double.",
+        "too_many": "Trop de photos.",
+        "disabled": "Les photos ne sont pas acceptées.",
+        "generic": "L'envoi a échoué. Réessayez dans un instant."
+      },
+      "thanks": {
+        "title": "Merci pour votre avis !",
+        "text": "Votre avis sera publié après vérification, généralement sous 48 h.",
+        "edit": "Vous pouvez le modifier avec ce même lien jusqu'au {date}.",
+        "editButton": "Modifier mon avis"
+      },
+      "completed": {
+        "title": "Merci, votre avis a bien été reçu",
+        "text": "Il sera publié après vérification, généralement sous 48 h.",
+        "closedEdit": "Il ne peut plus être modifié."
+      },
+      "expired": {
+        "title": "Ce lien a expiré",
+        "text": "Le délai pour donner votre avis avec ce lien est dépassé. Merci tout de même d'avoir pensé à nous !"
+      },
+      "closed": {
+        "title": "Ce lien n'est plus valide",
+        "text": "Cette demande d'avis a été annulée. Pour toute question, écrivez-nous."
+      },
+      "invalid": {
+        "title": "Lien introuvable",
+        "text": "Ce lien n'est pas valide. Vérifiez qu'il a été copié en entier depuis l'e-mail."
+      }
+    },
+    "unsubscribe": {
+      "title": "Ne plus recevoir de demandes d'avis",
+      "text": "Vous ne recevrez plus d'e-mails nous demandant votre avis. Les e-mails liés à vos réservations ne changent pas.",
+      "confirm": "Me désinscrire",
+      "done": "C'est fait : vous ne recevrez plus de demandes d'avis.",
+      "already": "Vous êtes déjà désinscrit·e des demandes d'avis.",
+      "giveReview": "Je préfère donner mon avis",
+      "failed": "La désinscription a échoué. Réessayez."
     }
   }
 }

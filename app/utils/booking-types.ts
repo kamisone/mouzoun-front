@@ -1,3 +1,5 @@
+import type { ProductReviews } from '~/utils/review-types'
+
 /** Types of the public booking API (`/v1/...`, see back/docs/booking/README.md). Amounts are cents. */
 
 export type ProductKind = 'accommodation' | 'activity' | 'extra' | 'package'
@@ -104,7 +106,8 @@ export interface ProductPage extends ProductCard {
   extras: { product_id: string, name: string | null, description: string | null, mandatory: boolean, requires_date: boolean, max_quantity: number | null, price_minor: number | null, price_unit: string | null }[]
   units: { id: string, code: string, name: string | null, map_x: string | null, map_y: string | null }[]
   place: null | { name: string | null, latitude: string | null, longitude: string | null, distance_km: string | null, directions: string | null, is_meeting_point: boolean }
-  reviews: { id: string, author_name: string, author_country: string | null, rating: number, title: string | null, body: string | null, experience_date: string | null, verified: boolean, reply: string | null, created_at: string }[]
+  /** Summary, first page and structured data (services/reviews/public.rs `ProductBlock`). */
+  reviews: ProductReviews
   faqs: { question: string, answer: string }[]
   related: ProductCard[]
 }

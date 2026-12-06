@@ -131,7 +131,8 @@
       "cookies": "Cookies",
       "withdrawal": "Right of withdrawal",
       "shipping": "Delivery and returns"
-    }
+    },
+    "reviews": "Guest reviews"
   },
   "price": {
     "free": "Free",
@@ -840,7 +841,10 @@
         "content": "Texts in French, English and Arabic",
         "payments": "Online payment",
         "payments_verified": "Online payment verified",
-        "emails": "Email delivery"
+        "emails": "Email delivery",
+        "review_templates": "Reviews: emails checked",
+        "review_policy": "Reviews: \"How we collect reviews\" page checked",
+        "review_requests": "Reviews: review requests turned on"
       },
       "help": {
         "prices": "Every published stay and activity has an active price in euros.",
@@ -849,7 +853,10 @@
         "content": "Name and short description of each offer, rate plans and cancellation policies, in every language.",
         "payments": "A payment provider is configured (Stripe).",
         "payments_verified": "Live keys and a webhook received.",
-        "emails": "Confirmations are really sent (SMTP server)."
+        "emails": "Confirmations are really sent (SMTP server).",
+        "review_templates": "Read the request, reminder, published, rejected and reply emails in every language, then confirm.",
+        "review_policy": "Read the page in every language (timing, moderation, rejection reasons, retention), then confirm.",
+        "review_requests": "Last: turn requests on in Settings › Reviews. Only possible after both checks."
       },
       "details": {
         "noPlan": "No active public rate plan",
@@ -882,6 +889,24 @@
         "live": "Stripe live",
         "lastWebhook": "Last webhook received {date}.",
         "noWebhookYet": "No webhook received yet."
+      },
+      "reviews": {
+        "title": "Guest reviews",
+        "intro": "Optional for opening bookings. In order: the emails, the policy page, then the requests.",
+        "openTemplates": "Open emails",
+        "openPolicy": "Open pages",
+        "openSettings": "Settings › Reviews",
+        "confirm": "I checked every language",
+        "unconfirm": "Undo the check",
+        "waitForChecks": "Check the emails and the policy page first.",
+        "details": {
+          "template": "Template {code}: {locale} missing",
+          "unchecked": "Not checked yet",
+          "page": "The policy page does not exist (mouzoun-cli reviews policy-page)",
+          "unpublished": "The policy page is not published",
+          "locale": "Policy page: {locale} missing",
+          "requests_off": "Review requests are off"
+        }
       }
     },
     "builder": {
@@ -3082,6 +3107,389 @@
       "sendTest": "Send a test",
       "testSent": "Test sent to {to}",
       "testFailed": "Could not send the test"
+    },
+    "reviews": {
+      "title": "Guest reviews",
+      "intro": "Published reviews are our guests' own words, as written. A review is never rejected because it is negative.",
+      "nav": {
+        "moderation": "Moderation",
+        "settings": "Settings"
+      },
+      "tabs": {
+        "pending": "To moderate",
+        "approved": "Published",
+        "rejected": "Rejected",
+        "reported": "Reported",
+        "all": "All"
+      },
+      "status": {
+        "pending": "To moderate",
+        "approved": "Published",
+        "rejected": "Rejected",
+        "spam": "Spam",
+        "archived": "Archived"
+      },
+      "subject": {
+        "camp": "The camp",
+        "product": "An offer"
+      },
+      "stars": "{n} star(s) out of 5",
+      "featured": "Featured",
+      "verified": "Verified",
+      "replied": "Replied",
+      "columns": {
+        "rating": "Rating",
+        "review": "Review",
+        "subject": "Subject",
+        "author": "Author",
+        "date": "Received",
+        "status": "Status"
+      },
+      "filters": {
+        "search": "Search reviews, names, emails…",
+        "anyRating": "Any rating",
+        "low": "3 stars or fewer",
+        "anySubject": "Any subject",
+        "anyLang": "Any language",
+        "lang": "Language",
+        "anyReply": "Reply: any",
+        "withReply": "With reply",
+        "withoutReply": "Without reply",
+        "reply": "Reply",
+        "anySource": "Any source",
+        "website": "Website form",
+        "source": "Source",
+        "photos": "With photos",
+        "from": "From",
+        "to": "To"
+      },
+      "empty": {
+        "pending": "Nothing to moderate. Well done!",
+        "other": "No review matches these filters."
+      },
+      "actions": {
+        "publish": "Publish",
+        "reject": "Reject",
+        "unpublish": "Unpublish",
+        "spam": "Spam",
+        "feature": "Feature",
+        "unfeature": "Unfeature",
+        "delete": "Delete permanently"
+      },
+      "done": {
+        "published": "Review published",
+        "rejected": "Review rejected, the author is told",
+        "unpublished": "Review unpublished, the author is told",
+        "spam": "Marked as spam",
+        "deleted": "Review deleted",
+        "noteSaved": "Internal note saved",
+        "replySaved": "Reply saved",
+        "replyEmailed": "Reply published, the author gets an email",
+        "replyDeleted": "Reply deleted"
+      },
+      "reasons": {
+        "insult": "Insulting or discriminatory",
+        "personal_data": "Personal data",
+        "off_topic": "Off topic",
+        "spam": "Advertising or repeated content",
+        "conflict_of_interest": "Conflict of interest",
+        "not_genuine": "Not a real experience",
+        "duplicate": "Duplicate",
+        "other": "Other (publication policy)"
+      },
+      "reasonHints": {
+        "insult": "Insults, hateful or discriminatory language. Criticism, however harsh, is not.",
+        "personal_data": "A person's full name, phone, email or address. The author gets a link to correct the review for 14 days.",
+        "off_topic": "The review is not about the stay, activity or product.",
+        "spam": "Advertising, links, repeated or unrelated text.",
+        "conflict_of_interest": "Written by staff, a relative, a partner or a competitor.",
+        "not_genuine": "No real experience behind this review (check before rejecting).",
+        "duplicate": "The same person already reviewed this experience.",
+        "other": "Explain in the note: the author must understand why."
+      },
+      "reject": {
+        "title": "Reject the review",
+        "bulkTitle": "Reject {n} reviews",
+        "unpublishTitle": "Unpublish the review",
+        "rule": "The rule",
+        "ruleText": "A review is never rejected because it is negative. Only the publication policy reasons apply.",
+        "reason": "Reason",
+        "choose": "Choose a reason",
+        "note": "Message to the author",
+        "noteHelp": "Prefilled in the author's language ({locale}), editable.",
+        "email": "The author gets an email with the reason and this message.",
+        "unpublishEmail": "The review leaves the website; the author gets an email with the reason and this message."
+      },
+      "spam": {
+        "title": "Mark as spam?",
+        "text": "The review is removed without emailing the author, and its photos are deleted. Keep this for automated or advertising content."
+      },
+      "delete": {
+        "title": "Delete this review permanently?",
+        "text": "The review, its photos and its reply are erased. Use it for an erasure request; otherwise prefer Reject."
+      },
+      "detail": {
+        "title": "Review by {name}",
+        "loading": "Review",
+        "received": "received {date}",
+        "experience": "experience on {date}",
+        "authorName": "Full name: {name} (not published)",
+        "ratingOnly": "Rating only, no text.",
+        "neverEdit": "Staff never change a review's text or rating: publish it, reject it with a reason, or reply.",
+        "rejectedFor": "Rejected: {reason}",
+        "internalNote": "Internal note",
+        "internalNoteHelp": "Visible to staff only.",
+        "context": "Context",
+        "booking": "Booking",
+        "bookingHidden": "Linked to a booking (bookings access needed to see it).",
+        "order": "Order",
+        "request": "Review request"
+      },
+      "photos": {
+        "title": "Photos ({n})",
+        "status": {
+          "pending": "To moderate",
+          "approved": "Approved",
+          "rejected": "Hidden"
+        },
+        "public": "Public",
+        "private": "Private",
+        "reusable": "Reusable",
+        "approve": "Approve",
+        "hide": "Hide",
+        "hidden": "Photo hidden and deleted",
+        "processing": "Processing…",
+        "removed": "Photo deleted",
+        "alt": "Alt text",
+        "altSaved": "Alt text saved",
+        "allowReuse": "Allow reuse",
+        "reuseTitle": "Reuse this photo elsewhere on the site?",
+        "reuseText": "The photo joins the media library and can illustrate other pages. The guest must have agreed (in writing, email or message).",
+        "guestAgreed": "The guest agreed to the reuse of the photo",
+        "reused": "Photo available in the media library",
+        "help": "Approved photos go public with the review, in the \"Avis clients\" folder. A hidden photo is deleted and does not come back."
+      },
+      "reply": {
+        "title": "Public reply",
+        "onlyPublished": "Reply once the review is published.",
+        "template": "Start from a template",
+        "locale": "Reply language",
+        "noEmail": "no email",
+        "emailOnce": "the author will get an email (once)",
+        "delete": "Delete the reply",
+        "deleteTitle": "Delete the public reply?",
+        "publish": "Publish the reply",
+        "update": "Update",
+        "help": "Plain text, 2,000 characters. Thank, answer specific points, no personal data."
+      },
+      "related": {
+        "title": "Related reviews",
+        "sameRequest": "same request",
+        "sameCustomer": "same customer",
+        "sameEmail": "same email",
+        "sameIp": "same connection"
+      },
+      "reports": {
+        "title": "Reports",
+        "reason": "Report reason",
+        "dismiss": "Dismiss",
+        "act": "Unpublish the review",
+        "dismissed": "Report dismissed",
+        "actioned": "Review unpublished, reports closed",
+        "status": {
+          "open": "Open",
+          "dismissed": "Dismissed",
+          "actioned": "Handled",
+          "all": "All"
+        }
+      },
+      "bulk": {
+        "selected": "{n} review(s) selected",
+        "selectAll": "Select all",
+        "select": "Select the review by {name}",
+        "clear": "Clear selection",
+        "done": "{n} review(s) handled",
+        "skipped": "{n} skipped (incompatible state)"
+      },
+      "alerts": {
+        "label": "Email alerts",
+        "help": "New reviews: hourly summary, right away for 1–2 stars.",
+        "on": "Alerts on",
+        "off": "Alerts off"
+      },
+      "manual": {
+        "add": "Add a review",
+        "label": "Collected on site",
+        "title": "Add a review collected on site",
+        "description": "Guest book, card or message: copy the review as is. It is moderated like the others.",
+        "subject": "Subject",
+        "displayName": "Display name",
+        "displayNameHelp": "First name and initial, e.g. \"Camille D.\".",
+        "country": "Country (code)",
+        "locale": "Review language",
+        "rating": "Rating",
+        "reviewTitle": "Title (optional)",
+        "body": "Review text",
+        "bodyHelp": "Copied word for word, uncorrected.",
+        "experienceDate": "Experience date",
+        "booking": "Booking reference",
+        "bookingHelp": "Optional: the review is then \"Verified\".",
+        "consent": "The guest agreed to the publication of the review",
+        "consentHelp": "Required: without agreement the review cannot be added.",
+        "shownAs": "The review will be shown as \"Collected on site\".",
+        "optional": "Optional",
+        "created": "Review added, to moderate",
+        "fieldError": "Value refused ({code})"
+      },
+      "requests": {
+        "title": "Review requests",
+        "tab": "Requests",
+        "intro": "One request per finished stay or delivered order, sent after the stay, with at most one reminder.",
+        "search": "Email, name or reference",
+        "anyStatus": "Any status",
+        "guest": "Guest",
+        "source": "Booking / order",
+        "timeline": "Timeline",
+        "scheduled": "Scheduled",
+        "sent": "Sent",
+        "reminded": "Reminded",
+        "opened": "Opened",
+        "completed": "Review received",
+        "expires": "Expires",
+        "resend": "Resend",
+        "resent": "Request resent to {email}",
+        "resendHelp": "One resend per request; never to addresses on the \"Do not email\" list.",
+        "askForBooking": "Ask for a review",
+        "askedForBooking": "Review request scheduled",
+        "status": {
+          "scheduled": "Scheduled",
+          "sent": "Sent",
+          "reminded": "Reminded",
+          "opened": "Opened",
+          "completed": "Review received",
+          "expired": "Expired",
+          "cancelled": "Cancelled",
+          "suppressed": "Blocked (do not email)",
+          "bounced": "Address failing"
+        }
+      },
+      "suppressions": {
+        "tab": "Do not email",
+        "intro": "These addresses no longer get review requests (unsubscribe, complaint, failure or erasure). Delivery failures are not added automatically yet.",
+        "email": "Address",
+        "reason": "Reason",
+        "since": "Since",
+        "listed": "Do not email",
+        "remove": "Remove from the list",
+        "removeTitle": "Remove {email} from the list?",
+        "removeText": "Review requests may again be sent to this address. Only do it when the person asks.",
+        "personAsked": "The person asked for it themselves",
+        "removed": "Address removed from the list",
+        "reasons": {
+          "unsubscribed": "Unsubscribed",
+          "bounced": "Address failing",
+          "complaint": "Complaint",
+          "erasure": "Data erasure"
+        }
+      },
+      "history": {
+        "title": "History",
+        "actions": {
+          "submitted": "Review received",
+          "created": "Added by staff",
+          "updated": "Edited by the author",
+          "published": "Published",
+          "rejected": "Rejected",
+          "unpublished": "Unpublished",
+          "spam": "Marked as spam",
+          "featured": "Featured",
+          "unfeatured": "Unfeatured",
+          "noted": "Internal note",
+          "photo_moderated": "Photo moderated",
+          "reply_created": "Reply published",
+          "reply_updated": "Reply edited",
+          "reply_deleted": "Reply deleted",
+          "deleted": "Deleted"
+        }
+      },
+      "widget": {
+        "open": "See reviews",
+        "average": "Average rating (12 months)",
+        "reports": "Reports",
+        "responseRate": "Response rate",
+        "funnel": "Last 90 days: {sent} request(s) sent, {opened} opened, {completed} review(s) received.",
+        "low": "Latest low ratings"
+      },
+      "settings": {
+        "title": "Review settings",
+        "intro": "Google link, reply templates and review display.",
+        "readOnly": "Read only: only administrators change these settings.",
+        "saved": "Settings saved",
+        "google": "Reviews › Google",
+        "googleIntro": "After their review, guests see a link to post it on Google too, whatever their rating.",
+        "placeIdHelp": "Your Google profile identifier (starts with ChIJ). Find it with Google's \"Place ID Finder\".",
+        "reviewUrl": "\"Ask for reviews\" link",
+        "reviewUrlHelp": "In your Google profile: \"Ask for reviews\" › copy the link (https://g.page/r/…/review). It replaces the link built from the Place ID.",
+        "testLink": "Test the link",
+        "testLinkHelp": "Opens the Google page guests will see.",
+        "noLink": "Fill in the Place ID or the link to offer Google.",
+        "profileUrl": "Google profile link",
+        "profileUrlHelp": "Google Maps link to the profile (https://maps.app.goo.gl/…), for \"See our reviews on Google\".",
+        "showLink": "Show \"See our reviews on Google\"",
+        "showLinkHelp": "On the reviews page, next to our own reviews.",
+        "ratingIntro": "Google rating copied by hand (nothing is read from Google). It is shown apart, never mixed with our reviews.",
+        "rating": "Google rating",
+        "count": "Number of Google reviews",
+        "updatedOn": "Checked on",
+        "stale": "The Google rating is more than {days} days old: update it or clear the fields.",
+        "selfServing": "Google shows no stars for reviews a business publishes on its own site (\"self-serving\" reviews rule): our structured data stays valid, but expect no stars in search results for the camp.",
+        "replies": "Replies",
+        "replyEmail": "Email the author on the first reply",
+        "replyEmailHelp": "One email per review.",
+        "templatesHelp": "Starting points to reply, never sent automatically. Write {'{name}'} for the display name.",
+        "templateLabel": "Template name",
+        "templateBody": "Template text",
+        "addTemplate": "Add a template",
+        "display": "Requests and display",
+        "requestsEnabled": "Send review requests",
+        "requestsEnabledHelp": "After each finished stay. Turn on once the email templates and the policy page are checked.",
+        "photosEnabled": "Accept guest photos",
+        "photosMax": "Photos per review (max.)",
+        "minCount": "Minimum reviews to show the rating",
+        "minCountHelp": "Below it, the list shows without an average.",
+        "editHours": "Edit window (hours)",
+        "editHoursHelp": "How long the author can edit the review.",
+        "errors": {
+          "invalid_place_id": "Invalid Place ID",
+          "invalid_url": "Link not recognised",
+          "out_of_range": "Out of range",
+          "invalid": "Invalid value",
+          "in_the_future": "Date in the future",
+          "required": "The Google rating also needs the count and the date",
+          "too_many": "20 templates at most",
+          "invalid_template": "Each template needs a name, a text and an active language",
+          "unknown": "Unknown setting"
+        },
+        "launchChecks": "Review requests not turned on",
+        "launchChecksHelp": "First check the review emails and the policy page in the booking go-live list."
+      },
+      "errors": {
+        "generic": "Could not do that, try again.",
+        "load": "Could not load the review.",
+        "invalid_fields": "Check the highlighted fields.",
+        "review_not_featurable": "Only a published review with text can be featured.",
+        "review_not_published": "The review must be published.",
+        "review_already_published": "Already published.",
+        "review_already_rejected": "Already rejected.",
+        "review_already_spam": "Already marked as spam.",
+        "photo_removed": "A hidden photo cannot come back.",
+        "report_already_handled": "Report already handled.",
+        "review_request_already_resent": "This request was already resent.",
+        "review_request_not_eligible": "This booking cannot get a review request.",
+        "suppression_erasure": "Address erased at the guest's request: it stays on the list.",
+        "forbidden": "You are not allowed to do this.",
+        "not_found": "Not found."
+      }
     }
   },
   "error": {
@@ -3275,11 +3683,6 @@
       "relatedEyebrow": "Around your stay",
       "relatedStay": "Make the most of your stay",
       "related": "You may also like"
-    },
-    "reviews": {
-      "score": "{score} · {n} review | {score} · {n} review | {score} · {n} reviews",
-      "rating": "{n}/5",
-      "verified": "Verified guest"
     },
     "stays": {
       "eyebrow": "Stay",
@@ -4142,8 +4545,6 @@
       "fromField": "From {place}",
       "related": "You may also like",
       "reviews": "Reviews",
-      "reviewsCount": "{n} reviews | {n} review | {n} reviews",
-      "verified": "Verified buyer",
       "noReviews": "No review yet.",
       "season": "Available {from} – {until}",
       "producer": "Producer: {name}",
@@ -4615,6 +5016,180 @@
           }
         }
       }
+    }
+  },
+  "reviews": {
+    "title": "Guest reviews",
+    "pageTitle": "Guest reviews",
+    "pageDescription": "What our guests say about the camp, the nights in the khaïma and the activities. Every review comes from a guest who stayed or bought from us, and is checked before publication.",
+    "campReviews": "Camp reviews",
+    "campFallback": "Not enough reviews of this activity yet: here are the camp's.",
+    "outOf": "{average} out of 5, no reviews | {average} out of 5, {count} review | {average} out of 5, {count} reviews",
+    "count": "no reviews | {count} review | {count} reviews",
+    "none": "No published reviews yet.",
+    "histogram": "{stars} stars: {count} reviews",
+    "filterStars": "Show {stars}-star reviews",
+    "clearFilter": "All ratings",
+    "criteria": {
+      "cleanliness": "Cleanliness",
+      "welcome": "Welcome",
+      "location": "Location",
+      "comfort": "Comfort",
+      "food": "Food",
+      "value": "Value for money",
+      "guide": "Guide",
+      "organisation": "Organisation",
+      "quality": "Quality"
+    },
+    "google": {
+      "see": "See our Google reviews",
+      "line": "{rating} ★ on Google · {count} reviews (as of {date})",
+      "shareTitle": "You can also share your experience on Google",
+      "shareText": "Google reviews help travellers find us on Maps.",
+      "shareButton": "Review us on Google",
+      "copy": "Copy my review",
+      "copied": "Review copied: paste it on Google."
+    },
+    "policy": "How we collect reviews",
+    "sort": {
+      "label": "Sort",
+      "recent": "Most recent",
+      "highest": "Highest rated",
+      "lowest": "Lowest rated",
+      "photos": "With photos"
+    },
+    "languages": {
+      "label": "Language",
+      "all": "All languages"
+    },
+    "subject": {
+      "label": "Subject",
+      "all": "All",
+      "camp": "The camp",
+      "product": "Stays and activities"
+    },
+    "verified": "Verified",
+    "verifiedHint": "Linked to a booking or an order",
+    "source": {
+      "website": "Review collected by Mouzoun",
+      "manual": "Review collected on site"
+    },
+    "experience": "Experience: {month}",
+    "published": "Published on {date}",
+    "readMore": "Read more",
+    "readLess": "Show less",
+    "reply": "Reply from Mouzoun",
+    "incentive": "Benefit received: {text}",
+    "loadMore": "More reviews",
+    "photosOf": "Photos by {name}",
+    "photo": "Photo {n} by {name}",
+    "traveller": {
+      "label": "Type of trip",
+      "solo": "Solo",
+      "couple": "Couple",
+      "family": "Family",
+      "friends": "Friends",
+      "group": "Group",
+      "business": "Business"
+    },
+    "stars": "{n} star out of 5 | {n} star out of 5 | {n} stars out of 5",
+    "rateLabel": "Rating out of 5",
+    "report": {
+      "link": "Report",
+      "title": "Report this review",
+      "intro": "Tell us what is wrong. The team checks every report.",
+      "reason": "Reason",
+      "reasons": {
+        "fake": "Fake review or conflict of interest",
+        "offensive": "Insulting or discriminatory",
+        "personal_data": "Personal data",
+        "other": "Other"
+      },
+      "details": "Details (optional)",
+      "email": "Your email (optional, to reply to you)",
+      "send": "Send report",
+      "sent": "Thank you, your report has been sent.",
+      "failed": "The report could not be sent. Please try again."
+    },
+    "form": {
+      "metaTitle": "Your review",
+      "title": "Your review of Mouzoun",
+      "intro": "Hello {name}, thank you for staying with us. Your review helps future travellers and the whole team.",
+      "introAnonymous": "Thank you for coming. Your review helps future travellers and the whole team.",
+      "overall": "Your stay at Mouzoun",
+      "criteria": "In detail (optional)",
+      "titleLabel": "Title (optional)",
+      "bodyLabel": "Your review",
+      "bodyPlaceholder": "What did you enjoy most? Any tip for future travellers?",
+      "counter": "{n} / {max}",
+      "minChars": "At least {min} characters",
+      "about": "About you",
+      "travellerType": "You travelled",
+      "month": "Month of the experience",
+      "products": "Also rate what you did (optional)",
+      "productCard": "Also rate: {name}",
+      "productBody": "A word about {name} (optional)",
+      "productCriteria": "In detail",
+      "photos": "Your photos (optional)",
+      "photosHint": "Up to {max} photos (JPEG, PNG, WebP or HEIC, 15 MB max each). They are published with your review once checked.",
+      "addPhotos": "Add photos",
+      "removePhoto": "Remove photo",
+      "photoProcessing": "Preparing…",
+      "photoFailed": "Photo refused",
+      "photoTooLarge": "This photo is over 15 MB.",
+      "photoType": "Only photos are accepted (JPEG, PNG, WebP, HEIC).",
+      "photoLimit": "You have reached the maximum number of photos.",
+      "displayName": "Display name",
+      "displayNameHint": "Your first name and the initial of your last name, e.g. “Camille D.”.",
+      "country": "Country",
+      "noCountry": "Do not show",
+      "consent": "I agree that my review, my first name, the initial of my last name and my country are published on the Mouzoun website. My review will be checked before publication.",
+      "submit": "Send my review",
+      "save": "Save changes",
+      "sending": "Sending…",
+      "fixErrors": "Please check the highlighted fields.",
+      "errors": {
+        "required": "This field is required.",
+        "too_short": "Your review must be at least {min} characters.",
+        "too_long": "This text is too long.",
+        "invalid": "Invalid value.",
+        "duplicate": "Duplicate.",
+        "too_many": "Too many photos.",
+        "disabled": "Photos are not accepted.",
+        "generic": "Sending failed. Please try again in a moment."
+      },
+      "thanks": {
+        "title": "Thank you for your review!",
+        "text": "Your review will be published once checked, usually within 48 hours.",
+        "edit": "You can edit it with this same link until {date}.",
+        "editButton": "Edit my review"
+      },
+      "completed": {
+        "title": "Thank you, we have received your review",
+        "text": "It will be published once checked, usually within 48 hours.",
+        "closedEdit": "It can no longer be edited."
+      },
+      "expired": {
+        "title": "This link has expired",
+        "text": "The time to review with this link is over. Thank you for thinking of us all the same!"
+      },
+      "closed": {
+        "title": "This link is no longer valid",
+        "text": "This review request was cancelled. If you have a question, write to us."
+      },
+      "invalid": {
+        "title": "Link not found",
+        "text": "This link is not valid. Check that it was copied in full from the email."
+      }
+    },
+    "unsubscribe": {
+      "title": "Stop review requests",
+      "text": "You will no longer receive emails asking for your review. Emails about your bookings do not change.",
+      "confirm": "Unsubscribe",
+      "done": "Done: you will no longer receive review requests.",
+      "already": "You have already unsubscribed from review requests.",
+      "giveReview": "I'd rather leave a review",
+      "failed": "Unsubscribing failed. Please try again."
     }
   }
 }

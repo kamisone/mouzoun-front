@@ -154,6 +154,7 @@ export interface ScannedTicket {
 }
 
 export type GoLiveKey = 'prices' | 'rate_plans' | 'availability' | 'content' | 'payments' | 'payments_verified' | 'emails'
+  | 'review_templates' | 'review_policy' | 'review_requests'
 
 /** One item of a check: what is missing, as data (worded by the page). */
 export interface GoLiveDetail {
@@ -166,6 +167,8 @@ export interface GoLiveDetail {
   missing?: string
   advice?: string
   count?: number
+  /** Review items: the email template code missing a language. */
+  code?: string
 }
 
 export interface GoLiveCheck {

@@ -145,7 +145,7 @@ const issueText = (r: SearchResult) => (r.issue ? t(`booking.issues.${r.issue.co
                 <p class="flex flex-wrap gap-x-4 gap-y-1 text-small text-highlighted">
                   <span v-if="r.product.facts.max_guests">{{ t('booking.facts.sleeps', { n: r.product.facts.max_guests }) }}</span>
                   <span v-if="r.product.facts.surface_m2">{{ t('booking.facts.surface', { n: Number(r.product.facts.surface_m2) }) }}</span>
-                  <span v-if="r.product.rating">★ {{ r.product.rating.average }} ({{ r.product.rating.count }})</span>
+                  <ReviewBadge v-if="r.product.rating" :average="r.product.rating.average" :count="r.product.rating.count" />
                 </p>
                 <p v-if="r.quantity > 1 && r.available" class="text-small text-muted">{{ t('booking.widget.units', { n: r.quantity, name: r.product.name }, r.quantity) }}</p>
               </div>

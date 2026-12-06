@@ -3,6 +3,7 @@ import { catalogAdminApi } from '~/utils/catalog-admin-api'
 import { seoAdminApi } from '~/utils/seo-admin-api'
 import { i18nAdminApi } from '~/utils/i18n-admin-api'
 import { mediaAdminApi } from '~/utils/media-admin-api'
+import { reviewsAdminApi } from '~/utils/reviews-admin-api'
 import type { LegalEntityForm, LegalEntityResponse } from '~/utils/legal-entity'
 import type { Media, MediaKind, MediaVisibility, Paginated, User } from '~/utils/types'
 import type { PaymentOption, RegisterGuest, TripItem, TripQuote } from '~/utils/booking-types'
@@ -39,6 +40,8 @@ export function useAdminApi() {
     i18n: i18nAdminApi(http),
     /** The Médiathèque: browsing, detail, folders, tags, uses, trash, replacements. */
     library: mediaAdminApi(http),
+    /** Avis clients: moderation, replies, photos, reports, requests, suppressions, settings. */
+    reviews: reviewsAdminApi(http),
     /** Machine translation of admin content: the source locale's fields → every other locale. */
     translations: {
       generate: (body: { fields: Record<string, string>, html?: string[], source_locale?: string, targets?: string[] }) =>
@@ -60,6 +63,9 @@ export function useAdminApi() {
     goLive: {
       checklist: () => http<GoLiveChecklist>('/booking/go-live'),
       setEnabled: (enabled: boolean) => http<GoLiveChecklist>('/booking/enabled', { method: 'PUT', body: { enabled } }),
+      /** The owner confirms the review email templates or the reviews policy page were checked. */
+      reviewCheck: (item: 'templates' | 'policy', checked: boolean) =>
+        http<GoLiveChecklist>('/booking/go-live/review-checks', { method: 'PUT', body: { item, checked } }),
     },
     crm: {
       list: (query: { q?: string, account?: string, page?: number }) =>

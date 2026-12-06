@@ -88,7 +88,9 @@ useHead(() => ({
         'description': p.value.seo_description ?? p.value.short_description ?? undefined,
         'image': gallery.value.map(g => g.url),
         ...(p.value.from_price_minor ? { offers: { '@type': 'Offer', 'priceCurrency': 'EUR', 'price': (p.value.from_price_minor / 100).toFixed(2), 'availability': 'https://schema.org/InStock', 'url': `${siteUrl.value}${route.path}` } } : {}),
-        ...(p.value.rating ? { aggregateRating: { '@type': 'AggregateRating', 'ratingValue': p.value.rating.average, 'reviewCount': p.value.rating.count } } : {}),
+        // aggregateRating + review nodes from the API (services/reviews/jsonld.rs), empty below
+        // the display threshold.
+        ...p.value.reviews.json_ld,
         ...(p.value.kind === 'accommodation' ? { containedInPlace: { '@type': 'Campground', 'name': t('common.siteName'), 'geo': { '@type': 'GeoCoordinates', 'latitude': 31.238933, 'longitude': -4.701349 } } } : {}),
       },
       ...(p.value.faqs.length ? [{ '@context': 'https://schema.org', '@type': 'FAQPage', 'mainEntity': p.value.faqs.map(f => ({ '@type': 'Question', 'name': f.question, 'acceptedAnswer': { '@type': 'Answer', 'text': f.answer } })) }] : []),
@@ -122,10 +124,7 @@ useHead(() => ({
           <ClientOnly><MzWishlistButton :product-id="p.id" :name="p.name" size="lg" class="mt-2 shrink-0" /></ClientOnly>
         </div>
         <p v-if="p.subtitle" class="text-body-lg text-muted">{{ p.subtitle }}</p>
-        <p v-if="p.rating" class="flex items-center gap-2 text-small text-highlighted">
-          <UIcon name="i-lucide-star" class="size-4" aria-hidden="true" />
-          {{ t('booking.reviews.score', { score: p.rating.average, n: p.rating.count }, p.rating.count) }}
-        </p>
+        <ReviewBadge v-if="p.reviews.summary.displayable && p.reviews.summary.average" :average="p.reviews.summary.average" :count="p.reviews.summary.count" to="#avis" />
       </header>
     </MzContainer>
 
@@ -257,22 +256,7 @@ useHead(() => ({
           <a v-if="mapsUrl" :href="mapsUrl" target="_blank" rel="noopener" class="link-underline mt-4 inline-block text-small font-medium text-highlighted">{{ t('common.openInMaps') }}</a>
         </section>
 
-        <section v-if="p.reviews.length">
-          <h2 class="text-h2 pb-6">{{ t('booking.sections.reviews') }}</h2>
-          <ul class="flex flex-col gap-8">
-            <li v-for="r in p.reviews" :key="r.id" class="flex flex-col gap-2 border-b border-default pb-8">
-              <p class="flex items-center gap-2 text-small text-muted">
-                <span class="font-medium text-highlighted">{{ r.author_name }}</span>
-                <span aria-hidden="true">·</span>
-                <span>{{ t('booking.reviews.rating', { n: r.rating }) }}</span>
-                <UBadge v-if="r.verified" :label="t('booking.reviews.verified')" color="success" variant="subtle" size="sm" />
-              </p>
-              <p v-if="r.title" class="font-medium text-highlighted">{{ r.title }}</p>
-              <p v-if="r.body" class="text-body">{{ r.body }}</p>
-              <p v-if="r.reply" class="border-s border-default ps-4 text-small text-muted">{{ r.reply }}</p>
-            </li>
-          </ul>
-        </section>
+        <ProductReviews :block="p.reviews" :product-id="p.id" :heading="t('booking.sections.reviews')" />
 
         <section v-if="p.faqs.length">
           <h2 class="text-h2 pb-4">{{ t('booking.sections.faq') }}</h2>

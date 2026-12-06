@@ -53,6 +53,7 @@ const columns = computed(() => [
       { label: t('nav.stay'), to: `${localePath('/')}#stay` },
       { label: t('nav.activities'), to: `${localePath('/')}#experiences` },
       { label: t('nav.farm'), to: `${localePath('/')}#farm` },
+      { label: t('footer.reviews'), to: localePath({ name: 'reviews' }) },
     ],
   },
   {

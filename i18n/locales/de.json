@@ -131,7 +131,8 @@
       "cookies": "Cookies",
       "withdrawal": "Widerrufsrecht",
       "shipping": "Versand und Rücksendung"
-    }
+    },
+    "reviews": "Bewertungen"
   },
   "price": {
     "free": "Kostenlos",
@@ -430,11 +431,6 @@
       "relatedEyebrow": "Rund um Ihren Aufenthalt",
       "relatedStay": "Das Beste aus Ihrem Aufenthalt machen",
       "related": "Das könnte Ihnen auch gefallen"
-    },
-    "reviews": {
-      "score": "{score} · {n} Bewertung | {score} · {n} Bewertung | {score} · {n} Bewertungen",
-      "rating": "{n}/5",
-      "verified": "Verifizierter Gast"
     },
     "stays": {
       "eyebrow": "Übernachten",
@@ -1297,8 +1293,6 @@
       "fromField": "Aus {place}",
       "related": "Das könnte Ihnen auch gefallen",
       "reviews": "Bewertungen",
-      "reviewsCount": "{n} Bewertungen | {n} Bewertung | {n} Bewertungen",
-      "verified": "Verifizierter Kauf",
       "noReviews": "Noch keine Bewertung.",
       "season": "Erhältlich {from} – {until}",
       "producer": "Erzeuger: {name}",
@@ -1610,5 +1604,179 @@
     "policy": "Mehr erfahren",
     "reject": "Alle ablehnen",
     "accept": "Alle akzeptieren"
+  },
+  "reviews": {
+    "title": "Gästebewertungen",
+    "pageTitle": "Gästebewertungen",
+    "pageDescription": "Was unsere Gäste über das Camp, die Nächte im Khaïma-Zelt und die Aktivitäten sagen. Jede Bewertung stammt von einem Gast, der bei uns übernachtet oder gekauft hat, und wird vor der Veröffentlichung geprüft.",
+    "campReviews": "Bewertungen des Camps",
+    "campFallback": "Noch nicht genug Bewertungen zu dieser Aktivität: Hier sind die des Camps.",
+    "outOf": "{average} von 5, keine Bewertungen | {average} von 5, {count} Bewertung | {average} von 5, {count} Bewertungen",
+    "count": "keine Bewertungen | {count} Bewertung | {count} Bewertungen",
+    "none": "Noch keine veröffentlichten Bewertungen.",
+    "histogram": "{stars} Sterne: {count} Bewertungen",
+    "filterStars": "Bewertungen mit {stars} Sternen anzeigen",
+    "clearFilter": "Alle Bewertungen",
+    "criteria": {
+      "cleanliness": "Sauberkeit",
+      "welcome": "Empfang",
+      "location": "Lage",
+      "comfort": "Komfort",
+      "food": "Essen",
+      "value": "Preis-Leistung",
+      "guide": "Guide",
+      "organisation": "Organisation",
+      "quality": "Qualität"
+    },
+    "google": {
+      "see": "Unsere Google-Bewertungen ansehen",
+      "line": "{rating} ★ bei Google · {count} Bewertungen (Stand {date})",
+      "shareTitle": "Du kannst deine Erfahrung auch bei Google teilen",
+      "shareText": "Google-Bewertungen helfen Reisenden, uns auf Maps zu finden.",
+      "shareButton": "Bei Google bewerten",
+      "copy": "Meine Bewertung kopieren",
+      "copied": "Bewertung kopiert: Füge sie bei Google ein."
+    },
+    "policy": "Wie wir Bewertungen sammeln",
+    "sort": {
+      "label": "Sortieren",
+      "recent": "Neueste",
+      "highest": "Beste Bewertung",
+      "lowest": "Schlechteste Bewertung",
+      "photos": "Mit Fotos"
+    },
+    "languages": {
+      "label": "Sprache",
+      "all": "Alle Sprachen"
+    },
+    "subject": {
+      "label": "Thema",
+      "all": "Alle",
+      "camp": "Das Camp",
+      "product": "Unterkünfte und Aktivitäten"
+    },
+    "verified": "Verifiziert",
+    "verifiedHint": "Mit einer Buchung oder Bestellung verknüpft",
+    "source": {
+      "website": "Von Mouzoun gesammelte Bewertung",
+      "manual": "Vor Ort gesammelte Bewertung"
+    },
+    "experience": "Erlebnis: {month}",
+    "published": "Veröffentlicht am {date}",
+    "readMore": "Weiterlesen",
+    "readLess": "Weniger anzeigen",
+    "reply": "Antwort von Mouzoun",
+    "incentive": "Erhaltener Vorteil: {text}",
+    "loadMore": "Weitere Bewertungen",
+    "photosOf": "Fotos von {name}",
+    "photo": "Foto {n} von {name}",
+    "traveller": {
+      "label": "Reiseart",
+      "solo": "Allein",
+      "couple": "Als Paar",
+      "family": "Mit Familie",
+      "friends": "Mit Freunden",
+      "group": "In der Gruppe",
+      "business": "Geschäftlich"
+    },
+    "stars": "{n} Stern von 5 | {n} Stern von 5 | {n} Sterne von 5",
+    "rateLabel": "Bewertung von 5",
+    "report": {
+      "link": "Melden",
+      "title": "Diese Bewertung melden",
+      "intro": "Sag uns, was nicht stimmt. Das Team prüft jede Meldung.",
+      "reason": "Grund",
+      "reasons": {
+        "fake": "Gefälschte Bewertung oder Interessenkonflikt",
+        "offensive": "Beleidigend oder diskriminierend",
+        "personal_data": "Persönliche Daten",
+        "other": "Anderer Grund"
+      },
+      "details": "Details (optional)",
+      "email": "Deine E-Mail (optional, für eine Antwort)",
+      "send": "Meldung senden",
+      "sent": "Danke, deine Meldung wurde übermittelt.",
+      "failed": "Die Meldung konnte nicht gesendet werden. Bitte versuche es erneut."
+    },
+    "form": {
+      "metaTitle": "Deine Bewertung",
+      "title": "Deine Bewertung von Mouzoun",
+      "intro": "Hallo {name}, danke für deinen Aufenthalt bei uns. Deine Bewertung hilft künftigen Reisenden und dem ganzen Team.",
+      "introAnonymous": "Danke für deinen Besuch. Deine Bewertung hilft künftigen Reisenden und dem ganzen Team.",
+      "overall": "Dein Aufenthalt bei Mouzoun",
+      "criteria": "Im Detail (optional)",
+      "titleLabel": "Titel (optional)",
+      "bodyLabel": "Deine Bewertung",
+      "bodyPlaceholder": "Was hat dir am besten gefallen? Ein Tipp für künftige Reisende?",
+      "counter": "{n} / {max}",
+      "minChars": "Mindestens {min} Zeichen",
+      "about": "Über dich",
+      "travellerType": "Du bist gereist",
+      "month": "Monat des Erlebnisses",
+      "products": "Bewerte auch, was du unternommen hast (optional)",
+      "productCard": "Bewerte auch: {name}",
+      "productBody": "Ein Wort zu {name} (optional)",
+      "productCriteria": "Im Detail",
+      "photos": "Deine Fotos (optional)",
+      "photosHint": "Bis zu {max} Fotos (JPEG, PNG, WebP oder HEIC, je höchstens 15 MB). Sie werden nach der Prüfung mit deiner Bewertung veröffentlicht.",
+      "addPhotos": "Fotos hinzufügen",
+      "removePhoto": "Foto entfernen",
+      "photoProcessing": "Wird vorbereitet…",
+      "photoFailed": "Foto abgelehnt",
+      "photoTooLarge": "Dieses Foto ist größer als 15 MB.",
+      "photoType": "Nur Fotos werden angenommen (JPEG, PNG, WebP, HEIC).",
+      "photoLimit": "Du hast die maximale Anzahl an Fotos erreicht.",
+      "displayName": "Angezeigter Name",
+      "displayNameHint": "Dein Vorname und der Anfangsbuchstabe deines Nachnamens, z. B. „Camille D.“.",
+      "country": "Land",
+      "noCountry": "Nicht anzeigen",
+      "consent": "Ich bin einverstanden, dass meine Bewertung, mein Vorname, der Anfangsbuchstabe meines Nachnamens und mein Land auf der Website von Mouzoun veröffentlicht werden. Meine Bewertung wird vor der Veröffentlichung geprüft.",
+      "submit": "Bewertung senden",
+      "save": "Änderungen speichern",
+      "sending": "Wird gesendet…",
+      "fixErrors": "Bitte prüfe die markierten Felder.",
+      "errors": {
+        "required": "Dieses Feld ist erforderlich.",
+        "too_short": "Deine Bewertung muss mindestens {min} Zeichen lang sein.",
+        "too_long": "Dieser Text ist zu lang.",
+        "invalid": "Ungültiger Wert.",
+        "duplicate": "Doppelt.",
+        "too_many": "Zu viele Fotos.",
+        "disabled": "Fotos werden nicht angenommen.",
+        "generic": "Das Senden ist fehlgeschlagen. Bitte versuche es gleich noch einmal."
+      },
+      "thanks": {
+        "title": "Danke für deine Bewertung!",
+        "text": "Deine Bewertung wird nach der Prüfung veröffentlicht, meist innerhalb von 48 Stunden.",
+        "edit": "Du kannst sie mit demselben Link bis zum {date} ändern.",
+        "editButton": "Bewertung ändern"
+      },
+      "completed": {
+        "title": "Danke, wir haben deine Bewertung erhalten",
+        "text": "Sie wird nach der Prüfung veröffentlicht, meist innerhalb von 48 Stunden.",
+        "closedEdit": "Sie kann nicht mehr geändert werden."
+      },
+      "expired": {
+        "title": "Dieser Link ist abgelaufen",
+        "text": "Die Frist für eine Bewertung mit diesem Link ist vorbei. Danke trotzdem, dass du an uns gedacht hast!"
+      },
+      "closed": {
+        "title": "Dieser Link ist nicht mehr gültig",
+        "text": "Diese Bewertungsanfrage wurde storniert. Bei Fragen schreib uns."
+      },
+      "invalid": {
+        "title": "Link nicht gefunden",
+        "text": "Dieser Link ist ungültig. Prüfe, ob er vollständig aus der E-Mail kopiert wurde."
+      }
+    },
+    "unsubscribe": {
+      "title": "Keine Bewertungsanfragen mehr",
+      "text": "Du erhältst keine E-Mails mehr, in denen wir um deine Bewertung bitten. E-Mails zu deinen Buchungen ändern sich nicht.",
+      "confirm": "Abmelden",
+      "done": "Erledigt: Du erhältst keine Bewertungsanfragen mehr.",
+      "already": "Du hast dich bereits von Bewertungsanfragen abgemeldet.",
+      "giveReview": "Ich möchte lieber bewerten",
+      "failed": "Die Abmeldung ist fehlgeschlagen. Bitte versuche es erneut."
+    }
   }
 }

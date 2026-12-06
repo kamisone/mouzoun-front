@@ -16,8 +16,34 @@ const { data: list, pending, error, refresh } = await useAsyncData('admin-go-liv
 const confirmOpen = ref(false)
 const switching = ref(false)
 
-const required = computed(() => list.value?.checks.filter(c => c.required) ?? [])
-const advice = computed(() => list.value?.checks.filter(c => !c.required) ?? [])
+const isReview = (c: GoLiveCheck) => c.key.startsWith('review_')
+const required = computed(() => list.value?.checks.filter(c => c.required && !isReview(c)) ?? [])
+const advice = computed(() => list.value?.checks.filter(c => !c.required && !isReview(c)) ?? [])
+// Guest reviews, in order: templates and policy page checked by the owner, then requests on.
+const reviewChecks = computed(() => list.value?.checks.filter(isReview) ?? [])
+const { user } = useAuth()
+const canWrite = computed(() => user.value?.permissions.includes('settings.write') ?? false)
+const confirmed = (c: GoLiveCheck) => !c.details.some(d => d.missing === 'unchecked')
+const bothConfirmed = computed(() => reviewChecks.value.filter(c => c.key !== 'review_requests').every(confirmed))
+const reviewLinks: Record<string, { to: string, label: string }> = {
+  review_templates: { to: '/admin/emails', label: 'admin.goLive.reviews.openTemplates' },
+  review_policy: { to: '/admin/pages', label: 'admin.goLive.reviews.openPolicy' },
+  review_requests: { to: '/admin/settings/reviews', label: 'admin.goLive.reviews.openSettings' },
+}
+const confirming = ref<string | null>(null)
+async function toggleReviewCheck(c: GoLiveCheck) {
+  const item = c.key === 'review_templates' ? 'templates' : 'policy'
+  confirming.value = c.key
+  try {
+    list.value = await admin.goLive.reviewCheck(item, !confirmed(c))
+  }
+  catch {
+    toast.add({ title: t('auth.error'), color: 'error' })
+  }
+  finally {
+    confirming.value = null
+  }
+}
 const failing = computed(() => required.value.filter(c => !c.ok).length)
 
 const kind = (k?: string) => (k ? t(`admin.goLive.kinds.${k}`, k) : '')
@@ -35,6 +61,10 @@ function describe(check: GoLiveCheck, d: GoLiveDetail): string {
       return t(`admin.goLive.details.${d.missing}`)
     case 'payments_verified':
       return t(`admin.goLive.details.${d.advice}`, { n: d.count ?? 0 })
+    case 'review_templates':
+    case 'review_policy':
+    case 'review_requests':
+      return t(`admin.goLive.reviews.details.${d.missing}`, { code: d.code ?? '', locale: d.locale?.toUpperCase() ?? '' })
   }
 }
 
@@ -159,6 +189,48 @@ async function setEnabled(enabled: boolean) {
             </ul>
           </li>
         </ul>
+      </section>
+      <section v-if="reviewChecks.length" aria-labelledby="reviews-title" class="flex flex-col gap-3" data-testid="go-live-reviews">
+        <div class="flex flex-col gap-1">
+          <h2 id="reviews-title" class="font-medium text-highlighted">{{ t('admin.goLive.reviews.title') }}</h2>
+          <p class="text-sm text-muted">{{ t('admin.goLive.reviews.intro') }}</p>
+        </div>
+        <ol class="flex flex-col gap-2">
+          <li v-for="c in reviewChecks" :key="c.key" class="rounded-sm border border-default p-4" :data-testid="`check-${c.key}`">
+            <div class="flex items-start gap-3">
+              <UIcon
+                :name="c.ok ? 'i-lucide-circle-check' : 'i-lucide-circle-dashed'"
+                class="mt-1 size-5 shrink-0"
+                :class="c.ok ? 'text-success' : 'text-muted'"
+                aria-hidden="true"
+              />
+              <div class="flex min-w-0 flex-1 flex-col gap-1">
+                <p class="font-medium text-highlighted">
+                  <span class="sr-only">{{ c.ok ? t('admin.goLive.ok') : t('admin.goLive.notOk') }}: </span>{{ t(`admin.goLive.checks.${c.key}`) }}
+                </p>
+                <p class="text-sm text-muted">{{ t(`admin.goLive.help.${c.key}`) }}</p>
+                <ul v-if="c.details.some(d => d.missing !== 'unchecked')" class="mt-1 list-disc ps-4 text-sm text-highlighted">
+                  <li v-for="(d, i) in c.details.filter(x => x.missing !== 'unchecked').slice(0, 12)" :key="i">{{ describe(c, d) }}</li>
+                </ul>
+                <div class="mt-2 flex flex-wrap items-center gap-2">
+                  <UButton :to="reviewLinks[c.key]?.to" :label="t(reviewLinks[c.key]?.label ?? '')" icon="i-lucide-arrow-right" color="neutral" variant="outline" size="sm" />
+                  <UButton
+                    v-if="c.key !== 'review_requests' && canWrite"
+                    :label="confirmed(c) ? t('admin.goLive.reviews.unconfirm') : t('admin.goLive.reviews.confirm')"
+                    :icon="confirmed(c) ? 'i-lucide-undo-2' : 'i-lucide-check'"
+                    :color="confirmed(c) ? 'neutral' : 'primary'"
+                    :variant="confirmed(c) ? 'ghost' : 'solid'"
+                    size="sm"
+                    :loading="confirming === c.key"
+                    :data-testid="`confirm-${c.key}`"
+                    @click="toggleReviewCheck(c)"
+                  />
+                  <span v-if="c.key === 'review_requests' && !c.ok && !bothConfirmed" class="text-sm text-muted">{{ t('admin.goLive.reviews.waitForChecks') }}</span>
+                </div>
+              </div>
+            </div>
+          </li>
+        </ol>
       </section>
       <p class="text-xs text-muted">{{ t('admin.goLive.checkedAt', { date: dateTime(list.checked_at) }) }}</p>
     </template>

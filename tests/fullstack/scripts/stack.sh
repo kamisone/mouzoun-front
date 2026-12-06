@@ -5,8 +5,10 @@
 #   tests/fullstack/scripts/stack.sh prepare   # (re)create the database, seed it, create the staff account
 #   tests/fullstack/scripts/stack.sh api       # run the API and the media worker (Ctrl-C to stop)
 #   tests/fullstack/scripts/stack.sh drop      # drop the database
+#   tests/fullstack/scripts/stack.sh cli <binary> [args]   # a back binary against the test stack
+#                                              # (e.g. mouzoun-cli reviews run-requests --at …)
 #
-# Build the binaries first: (cd back && cargo build --bin mouzoun-api --bin media_worker --bin seed_dev).
+# Build the binaries first: (cd back && cargo build --bin mouzoun-api --bin media_worker --bin seed_dev --bin mouzoun-cli).
 # Uploads are processed by the media worker: HEIC, video and PDF files need libheif, ffmpeg and
 # poppler on this machine (`brew install libheif ffmpeg poppler`), photos need nothing.
 # Variables: E2E_DB (default mouzoun_e2e), E2E_REDIS_DB (default 11), E2E_STAFF_EMAIL,
@@ -60,11 +62,16 @@ case "${1:-}" in
     trap 'kill "$WORKER" 2>/dev/null || true' EXIT INT TERM
     ./target/debug/mouzoun-api
     ;;
+  cli)
+    shift
+    cd "$BACK"
+    exec "./target/debug/$@"
+    ;;
   drop)
     psql_c "dropdb -U \"\$POSTGRES_USER\" --if-exists $E2E_DB"
     ;;
   *)
-    echo "usage: $0 prepare | api | drop" >&2
+    echo "usage: $0 prepare | api | drop | cli <binary> [args]" >&2
     exit 2
     ;;
 esac

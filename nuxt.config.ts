@@ -136,6 +136,14 @@ export default defineNuxtConfig({
     '/*/boutique/orders/**': { ssr: false, cache: false, headers: { 'X-Robots-Tag': 'noindex', 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' } },
     '/*/shop/orders/**': { ssr: false, cache: false, headers: { 'X-Robots-Tag': 'noindex', 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' } },
     '/*/tienda/orders/**': { ssr: false, cache: false, headers: { 'X-Robots-Tag': 'noindex', 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' } },
+    // Review form and unsubscribe page (`/{locale}/avis/{token}`): the token in the URL is the
+    // guest's credential: client-rendered, never cached, never indexed, no referrer. The list page
+    // itself (`/avis`) stays public and cached (`/**` patterns do not match the bare path).
+    // Arabic: one rule, percent-encoded, as Nitro matches the raw request path (a second, decoded
+    // copy was a duplicate key, NUXT_B7022).
+    ...Object.fromEntries(['/avis/**', '/*/reviews/**', '/*/opiniones/**', '/*/bewertungen/**', `/ar/${encodeURIComponent('تقييم')}/**`].map(path => [
+      path, { ssr: false, cache: false as const, headers: { 'X-Robots-Tag': 'noindex, nofollow', 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' } },
+    ])),
     // Guest account: private, client-rendered (its API session must never rotate during SSR).
     '/account/**': { ssr: false, cache: false, headers: { 'X-Robots-Tag': 'noindex', 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' } },
     '/*/account/**': { ssr: false, cache: false, headers: { 'X-Robots-Tag': 'noindex', 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' } },

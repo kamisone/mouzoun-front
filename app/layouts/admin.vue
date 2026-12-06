@@ -12,6 +12,20 @@ const { user, logout } = useAuth()
 const { applyDefault } = useThemePreference()
 onMounted(() => applyDefault('system'))
 
+// "Avis clients" badge: reviews waiting for moderation + open reports. Refreshed on navigation
+// and whenever the moderation page changes something.
+const canModerate = computed(() => user.value?.permissions.includes('reviews.moderate') ?? false)
+const reviewBadgeTick = useState<number>('admin-review-badge-refresh', () => 0)
+const reviewBadge = ref(0)
+const adminApi = useAdminApi()
+async function loadReviewBadge() {
+  if (!canModerate.value) return
+  const c = await adminApi.reviews.counts().catch(() => null)
+  reviewBadge.value = c ? c.pending + c.reported : 0
+}
+onMounted(loadReviewBadge)
+watch([() => route.path, reviewBadgeTick, canModerate], loadReviewBadge)
+
 const navigation = computed<NavigationMenuItem[]>(() => [
   { label: t('admin.dashboard'), icon: 'i-lucide-layout-dashboard', to: '/admin', exact: true },
   { label: t('admin.bookings.title'), icon: 'i-lucide-calendar-check', to: '/admin/bookings' },
@@ -69,6 +83,20 @@ const navigation = computed<NavigationMenuItem[]>(() => [
       } as NavigationMenuItem]
     : []),
   { label: t('admin.customers'), icon: 'i-lucide-users', to: '/admin/customers' },
+  ...(canModerate.value
+    ? [{
+        label: t('admin.reviews.title'),
+        icon: 'i-lucide-message-square-quote',
+        to: '/admin/reviews',
+        badge: reviewBadge.value ? { label: String(reviewBadge.value), color: 'warning', variant: 'soft' } : undefined,
+        defaultOpen: route.path.startsWith('/admin/reviews') || route.path === '/admin/settings/reviews',
+        children: [
+          { label: t('admin.reviews.nav.moderation'), to: '/admin/reviews', exact: true },
+          { label: t('admin.reviews.requests.title'), to: '/admin/reviews/requests' },
+          { label: t('admin.reviews.nav.settings'), to: '/admin/settings/reviews' },
+        ],
+      } as NavigationMenuItem]
+    : []),
   { label: t('admin.scan.title'), icon: 'i-lucide-scan-qr-code', to: '/admin/scan' },
   { label: t('admin.content'), icon: 'i-lucide-file-text', to: '/admin/pages' },
   ...(user.value?.permissions.includes('content.read')

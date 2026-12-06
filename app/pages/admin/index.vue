@@ -146,5 +146,6 @@ const lists = computed(() => [
         </ul>
       </UCard>
     </div>
+    <MzReviewsWidget v-if="user?.permissions.includes('reviews.moderate')" />
   </div>
 </template>

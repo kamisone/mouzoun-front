@@ -10,7 +10,7 @@ const page = (video: MediaRef | null): ProductPage => ({
   booking_mode: 'instant', is_featured: false, cover: img('cover'), from_price_minor: 4500, from_price_unit: 'per_person', rating: null,
   facts: {}, description: null, highlights: [], included: [], not_included: [], what_to_bring: [], requirements: null, important_info: null,
   seo_title: null, seo_description: null, alternates: [], gallery: [img('g1'), img('g2'), img('g3'), img('g4'), img('g5')], video,
-  amenities: [], accommodation: null, activity: null, package: null, itinerary: [], extras: [], units: [], place: null, reviews: [], faqs: [], related: [],
+  amenities: [], accommodation: null, activity: null, package: null, itinerary: [], extras: [], units: [], place: null, reviews: { summary: { subject: 'product', product_id: 'p1', count: 0, average: null, histogram: [0, 0, 0, 0, 0], criteria: [], photo_count: 0, displayable: false }, camp: null, page: { items: [], page: 1, pages: 0, total: 0, languages: [] }, json_ld: {}, google: null, policy_url: '/avis' }, faqs: [], related: [],
 } as unknown as ProductPage)
 
 describe('product gallery video', () => {

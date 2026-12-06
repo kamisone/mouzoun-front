@@ -26,6 +26,10 @@ if (missing.length) throw new Error(`playwright.fullstack.config.ts: set ${missi
 
 const desktop = { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 900 } }
 const staffState = 'playwright/.auth/staff-state.json'
+// A French browser: `/` sends other browser languages to their own home (Accept-Language,
+// server/middleware/locale-gate.ts), so specs that check the French home page (builder preview,
+// home sections) run with fr-FR.
+const frenchDesktop = { ...desktop, locale: 'fr-FR' }
 
 export default defineConfig({
   testDir: 'tests/fullstack',
@@ -56,7 +60,7 @@ export default defineConfig({
       dependencies: ['setup'],
       workers: 1,
       fullyParallel: false,
-      use: { ...desktop, storageState: staffState },
+      use: { ...frenchDesktop, storageState: staffState },
     },
     // The cookie banner, starting with no choice stored (every other spec starts with it given).
     // A French browser: `/` sends other browser languages to their own home (Accept-Language).
@@ -64,7 +68,7 @@ export default defineConfig({
     // Shop categories: admin tree, form, delete; public pages (shop.catalog + content.write).
     { name: 'categories', testMatch: /\/categories\.spec\.ts/, dependencies: ['setup'], use: { ...desktop, storageState: staffState } },
     // Stay and activity categories: catalog admin, editor and builder pickers (products.write + content.publish).
-    { name: 'catalog-categories', testMatch: /catalog-categories\.spec\.ts/, dependencies: ['setup'], use: { ...desktop, storageState: staffState } },
+    { name: 'catalog-categories', testMatch: /catalog-categories\.spec\.ts/, dependencies: ['setup'], use: { ...frenchDesktop, storageState: staffState } },
     // SEO: redirects, 404 log, sitemap, robots (seo.manage + shop.catalog).
     { name: 'seo', testMatch: /seo\.spec\.ts/, dependencies: ['setup'], use: { ...desktop, storageState: staffState } },
     // Catalogue editors (products, pricing and inventory write: manager or super_admin).
@@ -72,8 +76,12 @@ export default defineConfig({
     // Médiathèque: uploads, picker, uses, "Remplacer partout", trash, replacement, axe, RTL
     // (media.read/write/delete, products.write: manager). Needs the media worker (stack.sh api).
     { name: 'media', testMatch: /\/media\.spec\.ts/, dependencies: ['setup'], use: { ...desktop, storageState: staffState } },
+    // Guest reviews: request email, form (fr, ar), moderation, public pages, reports, unsubscribe
+    // (reviews.moderate + settings.write: manager). Runs back binaries through stack.sh cli
+    // (mouzoun-cli reviews run-requests --at, seed_dev complete) and needs the media worker.
+    { name: 'reviews', testMatch: /\/reviews\.spec\.ts/, dependencies: ['setup'], use: { ...desktop, storageState: staffState } },
     // Page builder: the staff account needs content.publish (manager or super_admin).
-    { name: 'builder', testMatch: /builder\.spec\.ts/, dependencies: ['setup'], use: { ...desktop, viewport: { width: 1600, height: 1000 }, storageState: staffState } },
+    { name: 'builder', testMatch: /builder\.spec\.ts/, dependencies: ['setup'], use: { ...frenchDesktop, viewport: { width: 1600, height: 1000 }, storageState: staffState } },
     ...(process.env.STRIPE_E2E === '1'
       ? [{ name: 'stripe', testMatch: /stripe\.spec\.ts/, dependencies: ['setup'], use: desktop }]
       : []),

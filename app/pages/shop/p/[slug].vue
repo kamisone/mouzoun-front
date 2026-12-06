@@ -113,9 +113,8 @@ useHead({
         'priceCurrency': p.value.currency,
         'availability': `https://schema.org/${schemaAvailability[v.availability]}`,
       })),
-      ...(p.value.reviews.count > 0 && p.value.reviews.average
-        ? { aggregateRating: { '@type': 'AggregateRating', 'ratingValue': p.value.reviews.average.toFixed(1), 'reviewCount': p.value.reviews.count } }
-        : {}),
+      // aggregateRating + review nodes from the API (services/reviews/jsonld.rs).
+      ...p.value.reviews.json_ld,
     }),
   }],
 })
@@ -140,6 +139,7 @@ useHead({
         <div class="flex flex-col gap-2">
           <h1 class="font-display text-h1 text-highlighted">{{ p.name }}</h1>
           <p v-if="p.subtitle" class="text-body text-muted">{{ p.subtitle }}</p>
+          <ReviewBadge v-if="p.reviews.summary.displayable && p.reviews.summary.average" :average="p.reviews.summary.average" :count="p.reviews.summary.count" to="#avis" />
           <div v-if="variant" class="flex flex-wrap items-baseline gap-3" data-testid="product-price">
             <MzPrice :cents="variant.price_minor" :currency="p.currency" size="lg" show-zero />
             <s v-if="variant.compare_at_price_minor" class="text-body text-muted">{{ money(variant.compare_at_price_minor, p.currency) }}</s>
@@ -183,17 +183,7 @@ useHead({
       </section>
     </div>
 
-    <section v-if="p.reviews.count" class="flex flex-col gap-4" aria-labelledby="reviews-title">
-      <h2 id="reviews-title" class="font-display text-h2 text-highlighted">{{ t('shop.product.reviews') }}</h2>
-      <p class="text-small text-muted">★ {{ p.reviews.average?.toFixed(1) }} · {{ t('shop.product.reviewsCount', { n: p.reviews.count }, p.reviews.count) }}</p>
-      <ul class="grid gap-4 md:grid-cols-2">
-        <li v-for="(r, i) in p.reviews.latest" :key="i" class="flex flex-col gap-1 rounded-md border border-default p-4">
-          <p class="font-medium text-highlighted">{{ '★'.repeat(r.rating) }} {{ r.title }}</p>
-          <p class="text-body">{{ r.body }}</p>
-          <p class="text-small text-muted">{{ r.author }}<template v-if="r.verified"> · {{ t('shop.product.verified') }}</template></p>
-        </li>
-      </ul>
-    </section>
+    <ProductReviews :block="p.reviews" :product-id="p.id" :heading="t('shop.product.reviews')" />
 
     <section v-if="p.related.length" class="flex flex-col gap-4" aria-labelledby="related-title">
       <h2 id="related-title" class="font-display text-h2 text-highlighted">{{ t('shop.product.related') }}</h2>

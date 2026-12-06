@@ -25,7 +25,7 @@ interface Card {
  * their own section (ShopProducts).
  */
 const props = defineProps<{ section: RenderedSection, index: number }>()
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const { text } = useSectionContext(() => props.section)
 const s = computed(() => props.section.settings)
 const products = computed(() => (props.section.data.products ?? []) as Card[])
@@ -36,7 +36,7 @@ function unit(card: Card) {
   return u.includes('night') ? 'night' : u.includes('person') ? 'person' : undefined
 }
 function label(card: Card) {
-  if (s.value.show_rating && card.rating?.count) return t('sections.rating', { average: card.rating.average.toLocaleString(), count: card.rating.count })
+  if (s.value.show_rating && card.rating?.count) return t('sections.rating', { average: formatAverage(card.rating.average, locale.value), count: card.rating.count })
   return card.facts.is_guided ? t('home.guided') : undefined
 }
 </script>

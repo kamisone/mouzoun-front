@@ -131,7 +131,8 @@
       "cookies": "Cookies",
       "withdrawal": "Derecho de desistimiento",
       "shipping": "Envíos y devoluciones"
-    }
+    },
+    "reviews": "Opiniones"
   },
   "price": {
     "free": "Gratis",
@@ -430,11 +431,6 @@
       "relatedEyebrow": "En torno a tu estancia",
       "relatedStay": "Aprovecha tu estancia",
       "related": "También te puede gustar"
-    },
-    "reviews": {
-      "score": "{score} · {n} opinión | {score} · {n} opinión | {score} · {n} opiniones",
-      "rating": "{n}/5",
-      "verified": "Viajero verificado"
     },
     "stays": {
       "eyebrow": "Alojamiento",
@@ -1297,8 +1293,6 @@
       "fromField": "De {place}",
       "related": "También te puede gustar",
       "reviews": "Opiniones",
-      "reviewsCount": "{n} opiniones | {n} opinión | {n} opiniones",
-      "verified": "Compra verificada",
       "noReviews": "Todavía no hay opiniones.",
       "season": "Disponible de {from} a {until}",
       "producer": "Productor: {name}",
@@ -1610,5 +1604,179 @@
     "policy": "Más información",
     "reject": "Rechazar todo",
     "accept": "Aceptar todo"
+  },
+  "reviews": {
+    "title": "Opiniones de los viajeros",
+    "pageTitle": "Opiniones de los viajeros",
+    "pageDescription": "Lo que dicen nuestros huéspedes del campamento, las noches en la jaima y las actividades. Cada opinión viene de un viajero que se alojó o compró con nosotros y se revisa antes de publicarse.",
+    "campReviews": "Opiniones sobre el campamento",
+    "campFallback": "Aún no hay suficientes opiniones sobre esta actividad: aquí tienes las del campamento.",
+    "outOf": "{average} de 5, sin opiniones | {average} de 5, {count} opinión | {average} de 5, {count} opiniones",
+    "count": "sin opiniones | {count} opinión | {count} opiniones",
+    "none": "Todavía no hay opiniones publicadas.",
+    "histogram": "{stars} estrellas: {count} opiniones",
+    "filterStars": "Ver opiniones de {stars} estrellas",
+    "clearFilter": "Todas las notas",
+    "criteria": {
+      "cleanliness": "Limpieza",
+      "welcome": "Acogida",
+      "location": "Ubicación",
+      "comfort": "Comodidad",
+      "food": "Comidas",
+      "value": "Relación calidad-precio",
+      "guide": "Guía",
+      "organisation": "Organización",
+      "quality": "Calidad"
+    },
+    "google": {
+      "see": "Ver nuestras opiniones en Google",
+      "line": "{rating} ★ en Google · {count} opiniones (a {date})",
+      "shareTitle": "También puedes compartir tu experiencia en Google",
+      "shareText": "Las opiniones de Google ayudan a los viajeros a encontrarnos en Maps.",
+      "shareButton": "Dejar una opinión en Google",
+      "copy": "Copiar mi opinión",
+      "copied": "Opinión copiada: pégala en Google."
+    },
+    "policy": "Cómo recogemos las opiniones",
+    "sort": {
+      "label": "Ordenar",
+      "recent": "Más recientes",
+      "highest": "Mejor valoradas",
+      "lowest": "Peor valoradas",
+      "photos": "Con fotos"
+    },
+    "languages": {
+      "label": "Idioma",
+      "all": "Todos los idiomas"
+    },
+    "subject": {
+      "label": "Tema",
+      "all": "Todo",
+      "camp": "El campamento",
+      "product": "Alojamientos y actividades"
+    },
+    "verified": "Verificada",
+    "verifiedHint": "Vinculada a una reserva o un pedido",
+    "source": {
+      "website": "Opinión recogida por Mouzoun",
+      "manual": "Opinión recogida en el lugar"
+    },
+    "experience": "Experiencia: {month}",
+    "published": "Publicada el {date}",
+    "readMore": "Leer más",
+    "readLess": "Mostrar menos",
+    "reply": "Respuesta de Mouzoun",
+    "incentive": "Ventaja recibida: {text}",
+    "loadMore": "Más opiniones",
+    "photosOf": "Fotos de {name}",
+    "photo": "Foto {n} de {name}",
+    "traveller": {
+      "label": "Tipo de viaje",
+      "solo": "Solo",
+      "couple": "En pareja",
+      "family": "En familia",
+      "friends": "Con amigos",
+      "group": "En grupo",
+      "business": "De trabajo"
+    },
+    "stars": "{n} estrella de 5 | {n} estrella de 5 | {n} estrellas de 5",
+    "rateLabel": "Nota de 5",
+    "report": {
+      "link": "Denunciar",
+      "title": "Denunciar esta opinión",
+      "intro": "Cuéntanos qué está mal. El equipo revisa cada denuncia.",
+      "reason": "Motivo",
+      "reasons": {
+        "fake": "Opinión falsa o conflicto de intereses",
+        "offensive": "Insultos o discriminación",
+        "personal_data": "Datos personales",
+        "other": "Otro"
+      },
+      "details": "Detalles (opcional)",
+      "email": "Tu correo (opcional, para responderte)",
+      "send": "Enviar la denuncia",
+      "sent": "Gracias, tu denuncia se ha enviado.",
+      "failed": "No se pudo enviar la denuncia. Inténtalo de nuevo."
+    },
+    "form": {
+      "metaTitle": "Tu opinión",
+      "title": "Tu opinión sobre Mouzoun",
+      "intro": "Hola {name}, gracias por alojarte con nosotros. Tu opinión ayuda a los próximos viajeros y a todo el equipo.",
+      "introAnonymous": "Gracias por venir. Tu opinión ayuda a los próximos viajeros y a todo el equipo.",
+      "overall": "Tu estancia en Mouzoun",
+      "criteria": "En detalle (opcional)",
+      "titleLabel": "Título (opcional)",
+      "bodyLabel": "Tu opinión",
+      "bodyPlaceholder": "¿Qué te gustó más? ¿Algún consejo para los próximos viajeros?",
+      "counter": "{n} / {max}",
+      "minChars": "Al menos {min} caracteres",
+      "about": "Sobre ti",
+      "travellerType": "Viajaste",
+      "month": "Mes de la experiencia",
+      "products": "Valora también lo que hiciste (opcional)",
+      "productCard": "Valora también: {name}",
+      "productBody": "Unas palabras sobre {name} (opcional)",
+      "productCriteria": "En detalle",
+      "photos": "Tus fotos (opcional)",
+      "photosHint": "Hasta {max} fotos (JPEG, PNG, WebP o HEIC, 15 MB como máximo cada una). Se publican con tu opinión después de revisarla.",
+      "addPhotos": "Añadir fotos",
+      "removePhoto": "Quitar la foto",
+      "photoProcessing": "Preparando…",
+      "photoFailed": "Foto rechazada",
+      "photoTooLarge": "Esta foto supera los 15 MB.",
+      "photoType": "Solo se aceptan fotos (JPEG, PNG, WebP, HEIC).",
+      "photoLimit": "Has alcanzado el número máximo de fotos.",
+      "displayName": "Nombre mostrado",
+      "displayNameHint": "Tu nombre y la inicial de tu apellido, por ejemplo «Camille D.».",
+      "country": "País",
+      "noCountry": "No mostrar",
+      "consent": "Acepto que mi opinión, mi nombre, la inicial de mi apellido y mi país se publiquen en el sitio de Mouzoun. Mi opinión se revisará antes de publicarse.",
+      "submit": "Enviar mi opinión",
+      "save": "Guardar los cambios",
+      "sending": "Enviando…",
+      "fixErrors": "Revisa los campos señalados.",
+      "errors": {
+        "required": "Este campo es obligatorio.",
+        "too_short": "Tu opinión debe tener al menos {min} caracteres.",
+        "too_long": "Este texto es demasiado largo.",
+        "invalid": "Valor no válido.",
+        "duplicate": "Duplicado.",
+        "too_many": "Demasiadas fotos.",
+        "disabled": "No se aceptan fotos.",
+        "generic": "El envío ha fallado. Inténtalo de nuevo en un momento."
+      },
+      "thanks": {
+        "title": "¡Gracias por tu opinión!",
+        "text": "Tu opinión se publicará después de revisarla, normalmente en 48 horas.",
+        "edit": "Puedes modificarla con este mismo enlace hasta el {date}.",
+        "editButton": "Modificar mi opinión"
+      },
+      "completed": {
+        "title": "Gracias, hemos recibido tu opinión",
+        "text": "Se publicará después de revisarla, normalmente en 48 horas.",
+        "closedEdit": "Ya no se puede modificar."
+      },
+      "expired": {
+        "title": "Este enlace ha caducado",
+        "text": "El plazo para opinar con este enlace ha terminado. ¡Gracias de todos modos por acordarte de nosotros!"
+      },
+      "closed": {
+        "title": "Este enlace ya no es válido",
+        "text": "Esta solicitud de opinión se ha cancelado. Si tienes alguna pregunta, escríbenos."
+      },
+      "invalid": {
+        "title": "Enlace no encontrado",
+        "text": "Este enlace no es válido. Comprueba que lo has copiado entero desde el correo."
+      }
+    },
+    "unsubscribe": {
+      "title": "No recibir más solicitudes de opinión",
+      "text": "Ya no recibirás correos pidiéndote tu opinión. Los correos sobre tus reservas no cambian.",
+      "confirm": "Darme de baja",
+      "done": "Hecho: ya no recibirás solicitudes de opinión.",
+      "already": "Ya te habías dado de baja de las solicitudes de opinión.",
+      "giveReview": "Prefiero dar mi opinión",
+      "failed": "No se pudo completar la baja. Inténtalo de nuevo."
+    }
   }
 }

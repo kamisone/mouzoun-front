@@ -85,9 +85,7 @@ async function addToCart() {
           <s v-if="compareAt" class="text-small text-muted">{{ money(compareAt, props.product.currency) }}</s>
         </div>
         <span v-if="props.showUnitPrice && unitLabel" class="text-caption text-muted">{{ unitLabel }}</span>
-        <span v-if="props.showRating && props.product.rating?.count" class="text-caption text-muted">
-          {{ t('sections.rating', { average: props.product.rating.average.toLocaleString(), count: props.product.rating.count }) }}
-        </span>
+        <ReviewBadge v-if="props.showRating && props.product.rating?.count" :average="props.product.rating.average" :count="props.product.rating.count" />
         <span class="text-small" :class="soldOut ? 'text-error' : props.product.availability === 'low_stock' ? 'text-warning' : 'text-muted'">
           {{ props.product.availability === 'low_stock' ? t('shop.availability.low_stock_generic') : t(`shop.availability.${props.product.availability}`) }}
         </span>
