@@ -12,6 +12,8 @@ const state = ref<'idle' | 'sending' | 'done' | 'error'>('idle')
 const error = ref('')
 const uid = useId()
 
+const { track } = useAnalytics()
+
 async function submit() {
   error.value = ''
   if (props.section.settings.show_consent !== false && !consent.value) {
@@ -27,6 +29,7 @@ async function submit() {
       body: { email: email.value, list: props.section.settings.list_code, consent: true },
     })
     state.value = 'done'
+    track('newsletter_subscribed', {})
   }
   catch {
     state.value = 'error'

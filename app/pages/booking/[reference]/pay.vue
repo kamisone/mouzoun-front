@@ -86,6 +86,11 @@ async function tryAgain() {
     retrying.value = false
   }
 }
+const { track } = useAnalytics()
+function holdExpired() {
+  expired.value = true
+  track('hold_expired', { funnel: 'booking' })
+}
 const amount = computed(() => payment.value?.amount_minor ?? 0)
 const isBalance = computed(() => booking.value?.status === 'confirmed')
 </script>
@@ -107,7 +112,7 @@ const isBalance = computed(() => booking.value?.status === 'confirmed')
     </div>
     <div v-else-if="booking && payment" class="grid gap-8 md:grid-cols-5">
       <div class="flex flex-col gap-6 md:col-span-3">
-        <MzHoldCountdown v-if="booking.hold_expires_at && !isBalance" :until="booking.hold_expires_at" @expired="expired = true" />
+        <MzHoldCountdown v-if="booking.hold_expires_at && !isBalance" :until="booking.hold_expires_at" @expired="holdExpired" />
         <p class="text-body-lg">
           {{ isBalance ? t('booking.pay.balanceText', { amount: money(amount, booking.currency) }) : t('booking.pay.text', { amount: money(amount, booking.currency) }) }}
         </p>

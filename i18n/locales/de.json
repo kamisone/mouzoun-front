@@ -1600,10 +1600,26 @@
   },
   "consent": {
     "title": "Cookies",
-    "text": "Wir verwenden Cookies, die für den Warenkorb nötig sind, und mit Ihrer Einwilligung zur Reichweitenmessung. Ihre Wahl wird 6 Monate gespeichert und lässt sich jederzeit über die Fußzeile ändern.",
+    "text": "Wir verwenden für den Warenkorb notwendige Cookies und eine anonyme Reichweitenmessung ohne Cookies, die Sie ausschalten können. Mit Ihrer Einwilligung eine vollständige Reichweitenmessung. Ihre Wahl wird 6 Monate gespeichert und kann jederzeit über die Fußzeile geändert werden.",
     "policy": "Mehr erfahren",
     "reject": "Alle ablehnen",
-    "accept": "Alle akzeptieren"
+    "accept": "Alle akzeptieren",
+    "customize": "Anpassen",
+    "preferences": "Ihre Einstellungen zur Reichweitenmessung",
+    "save": "Auswahl speichern",
+    "anonymous": {
+      "title": "Anonyme Reichweitenmessung",
+      "text": "Statistiken ohne Cookie oder Kennung auf Ihrem Gerät, ohne Einwilligung zulässig. Sie können sie ausschalten."
+    },
+    "full": {
+      "title": "Vollständige Reichweitenmessung",
+      "text": "Erkennt diesen Browser von einem Besuch zum nächsten (Cookie für 13 Monate, nie verlängert), um Buchungen besser zu verstehen. Nur mit Ihrer Einwilligung."
+    },
+    "google": "Mit Google Analytics: Diese Statistiken werden auch an Google (USA) gesendet.",
+    "marketing": {
+      "title": "Werbung",
+      "text": "Teilt Google Ads mit, dass eine Buchung auf einen Klick auf eine unserer Anzeigen folgte (Google-Cookies, 90 Tage). Nur mit Ihrer Einwilligung."
+    }
   },
   "reviews": {
     "title": "Gästebewertungen",

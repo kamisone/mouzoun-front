@@ -12,6 +12,8 @@ const form = reactive({ name: '', email: '', phone: '', subject: '', message: ''
 const state = ref<'idle' | 'sending' | 'done' | 'error'>('idle')
 const uid = useId()
 
+const { track } = useAnalytics()
+
 async function submit() {
   state.value = 'sending'
   try {
@@ -31,6 +33,8 @@ async function submit() {
       },
     })
     state.value = 'done'
+    // How many fields were filled, never what was written.
+    track('contact_submitted', { form_fields: Object.values(form).filter(v => String(v).trim() !== '').length })
   }
   catch {
     state.value = 'error'

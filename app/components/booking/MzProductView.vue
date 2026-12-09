@@ -13,7 +13,7 @@ const localePath = useLocalePath()
 const config = useRuntimeConfig()
 const route = useRoute()
 const { track } = useAnalytics()
-onMounted(() => track('view_item', { items: [{ item_id: props.product.id, item_name: props.product.name, item_category: props.product.kind }] }))
+onMounted(() => track('view_item', { funnel: 'booking', item_id: props.product.id, item_kind: props.product.kind, price_eur_minor: props.product.from_price_minor ?? undefined }))
 
 const p = computed(() => props.product)
 const gallery = computed(() => (p.value.gallery.length ? p.value.gallery : p.value.cover ? [p.value.cover] : []))

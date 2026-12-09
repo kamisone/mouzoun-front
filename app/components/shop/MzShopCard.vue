@@ -21,12 +21,15 @@ const props = withDefaults(defineProps<{
   priority?: boolean
   /** No button at all: the card is a link only. */
   quickAdd?: boolean
+  /** Where the card is listed, for the measurement (`select_item`). */
+  listName?: string
+  index?: number
   ratio?: 'square' | 'portrait' | 'adapt'
   showSecondaryImage?: boolean
   showUnitPrice?: boolean
   showRating?: boolean
   sizes?: string
-}>(), { catalogOnly: false, priority: false, quickAdd: true, ratio: 'portrait', showSecondaryImage: false, showUnitPrice: false, showRating: false, sizes: '(min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw' }) // lint-tokens-ignore (native sizes)
+}>(), { listName: 'shop', index: undefined, catalogOnly: false, priority: false, quickAdd: true, ratio: 'portrait', showSecondaryImage: false, showUnitPrice: false, showRating: false, sizes: '(min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw' }) // lint-tokens-ignore (native sizes)
 
 const { t } = useI18n()
 const cart = useShopCart()
@@ -46,6 +49,11 @@ const unitLabel = computed(() => {
   return u ? `${money(u.amount_minor, props.product.currency)} / ${t(`shop.product.units.${u.unit}`)}` : null
 })
 
+const { track } = useAnalytics()
+function selected() {
+  track('select_item', { funnel: 'shop', item_id: props.product.id, item_kind: 'shop_product', item_list_name: props.listName ?? 'shop', index: props.index })
+}
+
 async function addToCart() {
   if (!props.product.default_variant_id) return
   adding.value = true
@@ -63,7 +71,7 @@ async function addToCart() {
 
 <template>
   <article class="group flex flex-col gap-3" data-testid="shop-card">
-    <NuxtLink :to="props.product.url" class="flex flex-col gap-3 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary" data-testid="shop-card-link">
+    <NuxtLink :to="props.product.url" class="flex flex-col gap-3 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary" data-testid="shop-card-link" @click="selected">
       <div class="relative">
         <MzMedia v-if="props.product.cover" :media="props.product.cover" :alt="props.product.cover.alt || props.product.name" :ratio="ratioValue" :priority="props.priority" :sizes="props.sizes" />
         <MzImage v-else-if="props.product.image_url" :src="props.product.image_url" :alt="props.product.name" :ratio="props.ratio === 'square' ? '1/1' : '4/5'" zoom :priority="props.priority" sizes="xs:50vw md:33vw lg:25vw" />

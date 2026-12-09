@@ -23,6 +23,11 @@ const { data: product } = await useAsyncData(`shop-product-${route.params.slug}`
 if (!product.value) throw createError({ statusCode: 404, statusMessage: 'Not found' })
 const p = computed(() => product.value!)
 const canBuy = computed(() => config.value?.status === 'open')
+const { track } = useAnalytics()
+onMounted(() => {
+  const category = p.value.categories.find(c => c.is_primary) ?? p.value.categories[0]
+  track('view_item', { funnel: 'shop', item_id: p.value.id, item_kind: 'shop_product', item_category: category?.slug, price_eur_minor: initial?.price_minor, currency: p.value.currency })
+})
 
 const initial = p.value.variants.find(v => v.id === route.query.variant)
   ?? p.value.variants.find(v => v.is_default && v.availability !== 'out_of_stock')

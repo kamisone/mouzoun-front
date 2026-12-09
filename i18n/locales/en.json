@@ -3490,6 +3490,407 @@
         "forbidden": "You are not allowed to do this.",
         "not_found": "Not found."
       }
+    },
+    "analytics": {
+      "title": "Statistics",
+      "nav": {
+        "overview": "Overview",
+        "booking": "Booking funnel",
+        "shop": "Shop funnel",
+        "acquisition": "Acquisition",
+        "products": "Products",
+        "demand": "Demand and availability",
+        "live": "Live",
+        "settings": "Settings"
+      },
+      "view": {
+        "label": "View",
+        "chart": "Chart",
+        "table": "Table"
+      },
+      "export": "Export (CSV)",
+      "empty": "No data for this period.",
+      "unknown": "Not set",
+      "loadError": "The statistics could not be loaded. Please try again.",
+      "forbidden": "You do not have access to these statistics.",
+      "seconds": "{n} s",
+      "minutesSeconds": "{m} min {s} s",
+      "hoursMinutes": "{h} h {m} min",
+      "columns": {
+        "date": "Date"
+      },
+      "filters": {
+        "label": "Statistics filters",
+        "period": "Period",
+        "last7": "7 days",
+        "last30": "30 days",
+        "last90": "90 days",
+        "last365": "12 months",
+        "compare": "Compare with",
+        "compareNone": "No comparison",
+        "comparePrevious": "Previous period",
+        "compareYear": "Same period last year",
+        "level": "Measured visits",
+        "levelAll": "All visits",
+        "levelB": "Visitors who accepted measurement",
+        "channel": "Channel",
+        "allChannels": "All channels",
+        "device": "Device",
+        "allDevices": "All devices",
+        "locale": "Language",
+        "allLocales": "All languages",
+        "country": "Country (FR, MA…)",
+        "reset": "Reset"
+      },
+      "channels": {
+        "direct": "Direct",
+        "organic_search": "Organic search",
+        "paid_search": "Paid search",
+        "social": "Social",
+        "paid_social": "Paid social",
+        "email": "Email",
+        "referral": "Referral",
+        "ota": "OTAs and guides",
+        "maps": "Maps",
+        "qr": "QR code",
+        "other": "Other"
+      },
+      "devices": {
+        "mobile": "Mobile",
+        "tablet": "Tablet",
+        "desktop": "Desktop",
+        "other": "Other"
+      },
+      "kinds": {
+        "accommodation": "Accommodation",
+        "activity": "Activity",
+        "package": "Package",
+        "extra": "Extra",
+        "shop_product": "Shop product"
+      },
+      "weekdays": {
+        "d1": "Monday",
+        "d2": "Tuesday",
+        "d3": "Wednesday",
+        "d4": "Thursday",
+        "d5": "Friday",
+        "d6": "Saturday",
+        "d7": "Sunday"
+      },
+      "steps": {
+        "booking": {
+          "s1": "View",
+          "s2": "Dates",
+          "s3": "Checkout",
+          "s4": "Paid"
+        },
+        "shop": {
+          "s1": "View",
+          "s2": "Cart",
+          "s3": "Checkout",
+          "s4": "Paid"
+        }
+      },
+      "reasons": {
+        "no_dates": "No dates chosen",
+        "no_error": "Left without an error",
+        "hold_expired": "Temporary hold expired",
+        "payment_failed": "Payment declined ({code})",
+        "promo_invalid": "Promo code refused",
+        "price_changed": "Price changed",
+        "quote_expired": "Quote expired",
+        "hold_failed": "Could not hold the places",
+        "sold_out": "Sold out",
+        "full": "Departure full",
+        "min_nights": "Minimum stay not met",
+        "max_nights": "Maximum stay exceeded",
+        "closed_to_arrival": "Closed to arrival",
+        "closed_to_departure": "Closed to departure",
+        "closed": "Camp closed",
+        "not_open": "Dates not open yet",
+        "too_far_ahead": "Dates too far ahead",
+        "past_date": "Past date",
+        "not_enough_units": "Not enough units",
+        "not_enough_seats": "Not enough seats",
+        "too_late": "Too late for this departure",
+        "slot_closed": "Departure cancelled",
+        "no_resource": "No vehicle or guide",
+        "unavailable": "Unavailable",
+        "error": "Technical error"
+      },
+      "reasonHelp": {
+        "no_dates": "The visit saw the product but asked for no dates or departure.",
+        "no_error": "The visit stopped without any error or refusal being shown.",
+        "hold_expired": "The places held during payment were released before the payment ended.",
+        "payment_failed": "The payment provider declined the payment; the code is the provider's (card declined, authentication required…).",
+        "promo_invalid": "A promo code entered was refused.",
+        "sold_out": "Nothing was free on the dates asked.",
+        "min_nights": "The stay asked was shorter than the minimum stay on those dates.",
+        "closed_to_arrival": "No arrival is possible on the date asked.",
+        "unavailable": "Unavailable for another reason."
+      },
+      "overview": {
+        "description": "The key figures of the period, compared with the previous period.",
+        "kpi": {
+          "sessions": "Visits",
+          "visitors": "Visitors",
+          "visitorsHint": "Visitors who accepted measurement",
+          "bookingConversion": "Booking conversion rate",
+          "bookingsPaid": "Paid bookings",
+          "bookingRevenue": "Booking revenue",
+          "bookingAvg": "Average booking value",
+          "shopConversion": "Shop conversion rate",
+          "orders": "Orders",
+          "shopAvg": "Average order value"
+        },
+        "coverage": {
+          "bookings": "{database} paid bookings in the period according to the bookings database; {measured} measured in the statistics ({share}).",
+          "orders": "{database} orders in the period according to the orders database; {measured} measured in the statistics ({share}).",
+          "gap": "The gap is visitors who refused measurement or blocked scripts, and bookings taken by phone or at the camp."
+        },
+        "overTime": "Visits over time",
+        "stepsToggle": "Funnel steps",
+        "series": {
+          "sessions": "Visits"
+        },
+        "topChannels": "Top 5 channels",
+        "topLanding": "Top 5 landing pages",
+        "topProducts": "Top 5 products (bookings)",
+        "notes": {
+          "title": "Notes on the data",
+          "lastRollup": "Statistics last updated: {date}",
+          "never": "never",
+          "levels": "Full measurement (with consent): {b} of visits; anonymous measurement: {a}.",
+          "bots": "{n} bot visits left out of the figures.",
+          "internal": "{n} staff visits left out of the figures."
+        }
+      },
+      "funnel": {
+        "description": {
+          "booking": "Where visitors stop between a product page and payment, and why.",
+          "shop": "Where visitors stop between a product page and the order, and why."
+        },
+        "mode": "Funnel type",
+        "closed": "Closed funnel",
+        "open": "Open funnel",
+        "modeHelp": {
+          "closed": "Closed funnel: a visit counts at a step only if it went through every earlier step, in order.",
+          "open": "Open funnel: each step counts the visits that reached it, even without the earlier ones."
+        },
+        "kind": "Product type",
+        "allKinds": "All types",
+        "chart": "Funnel",
+        "chartLabel": "Funnel steps",
+        "gapsLabel": "Drop-offs between steps",
+        "overall": "From the view:",
+        "stepRate": "From the previous step:",
+        "previous": "Previous period: {n}",
+        "gapAria": "{from} → {to}: {n} drop-offs ({rate}). See the reasons",
+        "step": "Step",
+        "sessions": "Visits",
+        "stepRateShort": "Step rate",
+        "overallShort": "From the view",
+        "dropoffShort": "Drop-offs",
+        "previousShort": "Previous period",
+        "split": "{paid} paid · {requests} booking requests",
+        "value": "Measured revenue: {amount}",
+        "cartAbandonment": "Cart abandonment rate: {rate}",
+        "medians": {
+          "title": "Median delays",
+          "dateSearches": "Date searches before an available result",
+          "note": "From visits of the last 13 months at most; product filters do not apply."
+        },
+        "breakdown": "Breakdown",
+        "groupBy": "Break down by",
+        "spark": "Funnel shape",
+        "groups": {
+          "none": "No breakdown",
+          "item": "Product",
+          "item_kind": "Product type",
+          "channel": "Channel",
+          "device": "Device",
+          "country": "Country",
+          "locale": "Language"
+        },
+        "conversion": "Conversion",
+        "revenue": "Revenue",
+        "low": "Far below average",
+        "lowHint": "Highlighted: conversion under half the average, with at least 30 visits at the first step. \"<5\": fewer than 5 visits, hidden so no visitor can be recognised."
+      },
+      "dropoff": {
+        "title": "Drop-off reasons: {from} → {to}",
+        "titleNone": "Drop-off reasons",
+        "pick": "Click a drop-off under the funnel to see its reasons.",
+        "intro": "{dropped} of {reached} visits did not continue. A visit may have several reasons: shares can add up to more than 100%.",
+        "help": "Reason definitions"
+      },
+      "acquisition": {
+        "description": "Where visitors come from, and what leads to a booking.",
+        "groupBy": "Group by",
+        "groups": {
+          "channel": "Channel",
+          "source": "Source",
+          "medium": "Medium",
+          "campaign": "Campaign",
+          "landing": "Landing page",
+          "country": "Country",
+          "device": "Device",
+          "locale": "Language"
+        },
+        "sessions": "Visits",
+        "visitors": "Visitors",
+        "bounce": "Bounce",
+        "duration": "Average duration",
+        "conversion": "Booking conversion",
+        "bookings": "Bookings",
+        "bookingRevenue": "Booking revenue",
+        "orders": "Orders",
+        "orderRevenue": "Shop revenue",
+        "source": {
+          "events": "statistics",
+          "eventsB": "statistics, with consent",
+          "attribution": "bookings, with consent"
+        },
+        "note": "Bookings and orders: from the origin saved on the booking or order, only for visitors who accepted measurement. \"<5\": fewer than 5 visits, hidden."
+      },
+      "utm": {
+        "title": "Create a campaign link",
+        "help": "For an Instagram post, a flyer or a partner's link: the link tells the statistics where the visit came from.",
+        "url": "Page address",
+        "invalid": "Invalid address (https://…)",
+        "source": "Source",
+        "sourceHelp": "E.g. instagram, flyer, partner",
+        "medium": "Medium",
+        "mediumHelp": "E.g. social, email, qr",
+        "campaign": "Campaign",
+        "campaignHelp": "E.g. spring-2027",
+        "content": "Content (optional)",
+        "result": "Link to share",
+        "incomplete": "Fill in the address, source, medium and campaign",
+        "copy": "Copy",
+        "copied": "Link copied",
+        "qr": "QR code of the campaign link",
+        "download": "Download the QR code (SVG)"
+      },
+      "products": {
+        "description": "Each product, from view to payment.",
+        "booking": "Bookings",
+        "shop": "Shop",
+        "name": "Product",
+        "views": "Views",
+        "datesChosen": "Available dates",
+        "addedToCart": "Added to cart",
+        "checkouts": "Checkouts started",
+        "paid": "Paid",
+        "conversion": "Conversion",
+        "revenue": "Revenue",
+        "nights": "Nights (avg.)",
+        "party": "Guests (avg.)",
+        "price": "\"From\" price",
+        "note": "\"From\" price: the last price shown on the product page during the period. Conversion: paid or requested bookings per view."
+      },
+      "demand": {
+        "description": "The arrival dates searched, including those that could not be booked.",
+        "arrivals": "Arrivals",
+        "allKinds": "All products",
+        "layerAll": "All searches",
+        "layerUnavailable": "Searches with no availability",
+        "calendar": "Searched arrival dates",
+        "calendarHelp": "Colour: number of searches. Red frame: searched but unavailable.",
+        "dayAria": "{date}: {searches} searches, {unavailable} with no availability, {bookings} bookings",
+        "legendSearches": "Searches",
+        "legendUnavailable": "Searched but unavailable",
+        "arrival": "Arrival",
+        "nightsShort": "Nights",
+        "partyShort": "Guests",
+        "searches": "Searches",
+        "available": "Available",
+        "unavailable": "Unavailable",
+        "reasons": "Reasons",
+        "bookings": "Bookings",
+        "lead": "Lead time (days)",
+        "nights": "Length of stay (nights)",
+        "party": "Party size",
+        "weekday": "Arrival day"
+      },
+      "live": {
+        "description": "The last 5 minutes, without any visitor list. Refreshed every 15 seconds.",
+        "visitors": "Visitors in the last {n} minutes",
+        "pages": "Pages viewed",
+        "nobody": "Nobody right now.",
+        "steps": {
+          "booking": "Booking funnel right now",
+          "shop": "Shop funnel right now"
+        },
+        "note": "Approximate counts, with no identifier, erased after 6 minutes. Bots and staff left out."
+      },
+      "settings": {
+        "description": "What is measured, how long it is kept, and the configuration check.",
+        "save": "Save",
+        "saved": "Settings saved",
+        "invalid": "Some settings are invalid.",
+        "thisBrowser": "This browser",
+        "noCount": "Don't count me on this browser",
+        "noCountHelp": "Sets a strictly necessary cookie (13 months): this browser's visits are no longer counted, even when signed out.",
+        "measurement": "Measurement",
+        "enabled": "Audience measurement on",
+        "enabledHelp": "When off, the site sends no events at all.",
+        "exempt": "Anonymous measurement without consent",
+        "exemptHelp": "Under the CNIL exemption conditions: no cookie, anonymous statistics for Mouzoun only. Visitors can switch it off.",
+        "excludeAdmins": "Don't count signed-in staff",
+        "excludeAdminsHelp": "Visits with an administration session are not recorded.",
+        "raw": "Event retention (months)",
+        "rawHelp": "{max} months at most.",
+        "aggregate": "Aggregated statistics retention (months)",
+        "aggregateHelp": "{max} months at most.",
+        "timeout": "Visit ends after inactivity (minutes)",
+        "timeoutHelp": "Between 5 and 240 minutes.",
+        "rules": "Channel rules",
+        "rulesHelp": "Which referring site counts in which channel (e.g. tripadvisor.* → OTAs and guides). Applied without a redeploy.",
+        "ruleMatch": "Referring site",
+        "rulePath": "Path (optional)",
+        "ruleChannel": "Channel",
+        "ruleAdd": "Add a rule",
+        "ruleRemove": "Remove the rule {match}",
+        "google": "Google Analytics and Google Ads (optional)",
+        "googleWarningTitle": "Data sent to Google",
+        "googleWarning": "Turning on Google Analytics or Google Ads sends browsing data to Google (a transfer outside the European Union, under the EU-US Data Privacy Framework). Nothing is loaded before the visitor consents. The privacy and cookie policies update automatically.",
+        "googleOn": "The cookie banner mentions it, and offers an \"Advertising\" choice when a Google Ads conversion is set.",
+        "ga4": "Google Analytics 4 (measurement id)",
+        "ga4Help": "G-…; empty = off.",
+        "ads": "Google Ads conversion",
+        "adsHelp": "AW-…/label; sent only with advertising consent.",
+        "errors": {
+          "out_of_range": "Value outside the allowed limits.",
+          "invalid_ga4_id": "Expected: G- followed by capital letters and digits.",
+          "invalid_ads_conversion": "Expected format: AW-123456789/label.",
+          "invalid_rules": "A rule is invalid (referring site: letters, digits, dots, dashes, *).",
+          "too_many": "300 rules at most.",
+          "invalid": "Invalid value.",
+          "unknown": "Unknown setting."
+        },
+        "check": {
+          "title": "Check the configuration",
+          "run": "Check",
+          "ok": "Correct",
+          "ko": "To check",
+          "banner": "The cookie banner offers audience measurement",
+          "cookiePolicy": "The cookie policy lists mz_vid, mz_sid and mz_noanalytics",
+          "salt": "Anonymous measurement key renewed less than 25 h ago",
+          "rollup": "Statistics last updated",
+          "lag": "Events waiting to be written",
+          "today": "Events today",
+          "todayDetail": "{stored} stored, {invalid} invalid, {dropped} refused (rate limit), {redis} lost (Redis unavailable)",
+          "geo": "Country database loaded (DB-IP Lite)"
+        }
+      },
+      "home": {
+        "title": "This week's statistics",
+        "bookingsPaid": "Paid bookings this week",
+        "conversion": "Booking conversion (vs last week)",
+        "topDropoff": "Main drop-off reason",
+        "none": "None"
+      }
     }
   },
   "error": {
@@ -4852,10 +5253,26 @@
   },
   "consent": {
     "title": "Cookies",
-    "text": "We use cookies needed for the basket and, with your consent, audience measurement. Your choice is kept 6 months and can be changed at any time from the footer.",
+    "text": "We use cookies needed for the basket and an anonymous audience measurement, without cookies, which you can switch off. With your consent, a full audience measurement. Your choice is kept 6 months and can be changed at any time from the footer.",
     "policy": "Learn more",
     "reject": "Reject all",
-    "accept": "Accept all"
+    "accept": "Accept all",
+    "customize": "Customise",
+    "preferences": "Your audience measurement preferences",
+    "save": "Save my choices",
+    "anonymous": {
+      "title": "Anonymous audience measurement",
+      "text": "Statistics with no cookie or identifier on your device, exempt from consent. You can switch it off."
+    },
+    "full": {
+      "title": "Full audience measurement",
+      "text": "Recognises this browser from one visit to the next (13-month cookie, never extended) to better understand bookings. Only with your consent."
+    },
+    "google": "With Google Analytics: these statistics are also sent to Google (United States).",
+    "marketing": {
+      "title": "Advertising",
+      "text": "Tells Google Ads that a booking followed a click on one of our ads (Google cookies, 90 days). Only with your consent."
+    }
   },
   "media": {
     "purposes": {

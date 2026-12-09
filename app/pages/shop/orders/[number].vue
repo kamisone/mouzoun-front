@@ -38,6 +38,14 @@ async function load() {
   }
 }
 
+// Google (GA4 / Ads conversion, with consent) once per order; the API records the real one.
+const { purchaseOnce } = useAnalytics()
+watch(order, (o) => {
+  if (!o) return
+  const fresh = (route.query.paid && o.payment_status === 'paid') || (route.query.new && o.payment_method === 'cash_on_delivery' && o.status !== 'cancelled')
+  if (fresh) purchaseOnce(o.number, o.totals.total_minor, o.currency, 'shop')
+})
+
 const confirming = ref(false)
 let timer: ReturnType<typeof setInterval> | undefined
 function poll() {

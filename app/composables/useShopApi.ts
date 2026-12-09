@@ -27,6 +27,8 @@ export interface FulfillmentBody {
 }
 
 export interface ShopCheckoutBody {
+  /** The visitor's measurement context (the API records the conversion). */
+  analytics?: { level: 'A' | 'B', sid?: string, locale: string }
   payment_method: PaymentMethod
   email: string
   phone?: string | null

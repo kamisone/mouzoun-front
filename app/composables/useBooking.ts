@@ -1,4 +1,3 @@
-import { readConsent } from '~/utils/consent'
 import type { BookingConfig, CartView, GuestCategory, GuestCount, TripItem } from '~/utils/booking-types'
 
 /** Booking settings (open or not, payment providers...), fetched once per visit. */
@@ -171,34 +170,6 @@ export function useBookingAccess() {
     return all()[reference] ?? null
   }
   return { remember, get, all }
-}
-
-/**
- * Analytics events (GA4 `dataLayer` names), sent only after cookie consent (`mz-consent` =
- * `granted`). `purchase` is sent once per booking reference.
- */
-export function useAnalytics() {
-  function consented() {
-    // Valid for 6 months (utils/consent.ts), then asked again by the banner.
-    return readConsent() === 'granted'
-  }
-  function track(event: string, params: Record<string, unknown> = {}) {
-    if (import.meta.server || !consented()) return
-    const w = window as unknown as { dataLayer?: unknown[] }
-    w.dataLayer ??= []
-    w.dataLayer.push({ event, ...params })
-  }
-  function purchaseOnce(reference: string, valueCents: number, currency = 'EUR') {
-    if (import.meta.server) return
-    const key = `mz-purchase-${reference}`
-    try {
-      if (localStorage.getItem(key)) return
-      localStorage.setItem(key, '1')
-    }
-    catch { /* without storage the event may repeat on reload: acceptable */ }
-    track('purchase', { transaction_id: reference, value: valueCents / 100, currency })
-  }
-  return { track, purchaseOnce }
 }
 
 /**

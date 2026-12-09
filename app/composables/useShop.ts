@@ -44,6 +44,7 @@ export function useShopCart() {
   const busy = useState('shop-cart-busy', () => false)
   const error = useState<string | null>('shop-cart-error', () => null)
   const { t } = useI18n()
+  const { track } = useAnalytics()
 
   async function run(op: () => Promise<Cart>) {
     busy.value = true
@@ -76,18 +77,37 @@ export function useShopCart() {
       // time the drawer opens focus has left it.
       const from = import.meta.client ? document.activeElement : null
       await run(() => api.cart.add(variantId, quantity))
+      const line = cart.value?.items.find(i => i.variant_id === variantId)
+      if (line) track('add_to_cart', { funnel: 'shop', item_id: line.product_id, item_kind: 'shop_product', value_minor: line.unit_price_minor * quantity, currency: cart.value?.currency, quantity })
       openFrom(from)
     },
     setQuantity: (id: string, quantity: number) => {
       const line = cart.value?.items.find(i => i.id === id)
-      if (line) line.quantity = quantity
+      const before = line?.quantity ?? 0
+      if (line) {
+        line.quantity = quantity
+        const item = { funnel: 'shop' as const, item_id: line.product_id, item_kind: 'shop_product' as const }
+        if (quantity > before) track('add_to_cart', { ...item, quantity: quantity - before, value_minor: line.unit_price_minor * (quantity - before), currency: cart.value?.currency })
+        else if (quantity < before) track('remove_from_cart', { ...item, quantity: before - quantity })
+      }
       return run(() => (quantity > 0 ? api.cart.update(id, quantity) : api.cart.remove(id)))
     },
     remove: (id: string) => {
+      const line = cart.value?.items.find(i => i.id === id)
+      if (line) track('remove_from_cart', { funnel: 'shop', item_id: line.product_id, item_kind: 'shop_product', quantity: line.quantity })
       if (cart.value) cart.value.items = cart.value.items.filter(i => i.id !== id)
       return run(() => api.cart.remove(id))
     },
-    addCode: (code: string) => run(() => api.cart.addCode(code)),
+    addCode: async (code: string) => {
+      try {
+        await run(() => api.cart.addCode(code))
+        track('apply_promo', { funnel: 'shop', valid: true })
+      }
+      catch (e) {
+        track('apply_promo', { funnel: 'shop', valid: false, reason: apiErrorCode(e) })
+        throw e
+      }
+    },
     removeCode: (code: string) => run(() => api.cart.removeCode(code)),
     fulfillment: (body: Parameters<typeof api.cart.fulfillment>[0]) => run(() => api.cart.fulfillment(body)),
   }

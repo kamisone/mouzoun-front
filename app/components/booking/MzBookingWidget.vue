@@ -65,16 +65,36 @@ watchDebounced(item, async (value) => {
   quote.value = null
   if (!value || !open.value) return
   quoting.value = true
+  const context = { funnel: 'booking' as const, ...analyticsItem(), ...bookingFacts() }
+  track(value.kind === 'activity' && 'slot_id' in value ? 'select_slot' : 'select_dates', context)
   try {
     quote.value = await api.quote({ items: [value], child_ages: party.value.childAges })
+    const code = quote.value.quote.items.find(i => i.issue)?.issue?.code
+    track('availability_result', { ...context, available: !code, reason: code })
   }
   catch {
     quote.value = null
+    track('availability_result', { ...context, available: false, reason: 'error' })
   }
   finally {
     quoting.value = false
   }
 }, { debounce: 250, deep: true, immediate: true })
+
+/** The product and stay facts the funnel events carry. */
+function analyticsItem() {
+  return { item_id: props.product.id, item_kind: props.product.kind }
+}
+function bookingFacts() {
+  const arrival = kind.value === 'activity' ? activityDate.value : dates.value.start
+  return bookingContext({
+    arrival,
+    departure: kind.value === 'accommodation' ? dates.value.end : null,
+    adults: party.value.adults,
+    children: party.value.children,
+    ratePlan: quote.value?.quote.rate_plan?.code,
+  })
+}
 
 const quoted = computed(() => quote.value?.quote ?? null)
 const issue = computed(() => quoted.value?.items.find(i => i.issue)?.issue ?? null)
@@ -86,7 +106,7 @@ async function addToTrip(goTo: 'trip' | 'stay') {
   try {
     await trip.add(item.value)
     if (kind.value === 'accommodation') await update({ checkin: dates.value.start, checkout: dates.value.end, party: party.value }, route.path)
-    track('add_to_cart', { items: [{ item_id: props.product.id, item_name: props.product.name }], value: (quoted.value?.total_minor ?? 0) / 100, currency: 'EUR' })
+    track('add_to_cart', { funnel: 'booking', ...analyticsItem(), value_minor: quoted.value?.total_minor, currency: quoted.value?.currency, quantity: units.value, ...bookingFacts() })
     sheet.value = false
     if (goTo === 'trip') await navigateTo(localePath('/trip'))
     else toast.add({ title: t('booking.widget.added'), color: 'success', icon: 'i-lucide-check' })

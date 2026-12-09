@@ -20,7 +20,7 @@ onMounted(() => {
   if (!root.value || typeof IntersectionObserver === 'undefined') return
   const io = new IntersectionObserver((entries) => {
     if (entries.some(e => e.isIntersecting)) {
-      track('review_section_view', { product_id: props.productId, count: props.block.summary.count })
+      track('review_section_view', { item_id: props.productId, count: props.block.summary.count })
       io.disconnect()
     }
   }, { threshold: 0.25 })

@@ -50,6 +50,8 @@ async function remove(item: CartItem) {
   busy.value = item.id
   try {
     await trip.remove(item.id)
+    const kind = item.kind === 'stay' ? 'accommodation' : item.kind
+    track(kind === 'extra' ? 'remove_extra' : 'remove_from_cart', { funnel: 'booking', item_id: item.product_id, item_kind: kind })
   }
   finally {
     busy.value = null
@@ -63,6 +65,8 @@ async function applyPromo() {
   busy.value = 'promo'
   try {
     await trip.setOptions({ promo_code: promo.value })
+    const p = quote.value?.promo
+    if (p) track('apply_promo', { funnel: 'booking', valid: p.status === 'applied', reason: p.status === 'applied' ? undefined : (p.reason ?? p.status) })
   }
   catch (e) {
     toast.add({ title: t(`booking.errors.${apiErrorCode(e)}`, t('booking.errors.generic')), color: 'error' })
@@ -109,7 +113,7 @@ async function addExtra(offer: (typeof extraOffers.value)[number], day?: string)
       date: offer.extra.requires_date ? (day ?? offer.stay.q!.arrival) : null,
       quantity: quantities.value[key] ?? 1,
     })
-    track('add_to_cart', { items: [{ item_id: offer.extra.product_id, item_name: offer.extra.name }] })
+    track('add_extra', { funnel: 'booking', item_id: offer.extra.product_id, item_kind: 'extra', quantity: quantities.value[key] ?? 1 })
   }
   catch (e) {
     toast.add({ title: t(`booking.errors.${apiErrorCode(e)}`, t('booking.errors.generic')), color: 'error' })
@@ -149,7 +153,8 @@ async function addActivity(slot: Slot | null) {
 }
 
 function proceed() {
-  track('begin_checkout', { value: (quote.value?.total_minor ?? 0) / 100, currency: 'EUR' })
+  const q = quote.value
+  track('begin_checkout', { funnel: 'booking', ...tripContext(q), value_minor: q?.total_minor, currency: q?.currency, items_count: q?.items.length })
   return navigateTo(localePath('/checkout'))
 }
 </script>

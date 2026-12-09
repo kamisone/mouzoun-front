@@ -15,7 +15,7 @@ const trip = useTrip()
 const access = useBookingAccess()
 const { money } = useMoney()
 const { date } = useDate()
-const { track } = useAnalytics()
+const { track, checkoutContext } = useAnalytics()
 const { data: config } = useBookingConfig()
 
 useSeo({ title: () => `${t('booking.checkout.title')} · ${t('common.siteName')}`, description: () => t('booking.trip.description') })
@@ -119,6 +119,17 @@ const cta = computed(() => {
   return t('booking.checkout.ctaPay', { amount: money(choice.value.due_now_minor, quote.value?.currency) })
 })
 
+// Funnel steps between "begin checkout" and the payment (once each per visit of the page).
+const detailsDone = computed(() => !!form.first_name.trim() && !!form.last_name.trim() && isEmail(form.email.trim()))
+const unwatchDetails = watch(detailsDone, (done) => {
+  if (!done) return
+  track('add_guest_details', { funnel: 'booking' })
+  unwatchDetails()
+})
+watch(() => form.payment_option, (option) => {
+  if (option) track('add_payment_info', { funnel: 'booking', payment_type: option })
+})
+
 const submitting = ref(false)
 const problem = ref<string | null>(null)
 const errorSummary = ref<HTMLElement | null>(null)
@@ -143,8 +154,8 @@ async function submit() {
   }
   catch { /* private mode */ }
   try {
-    track('add_payment_info', { payment_type: form.payment_option, value: quote.value.total_minor / 100, currency: 'EUR' })
     const res = await api.checkout({
+      analytics: checkoutContext(),
       quote_token: trip.cart.value.quote_token,
       customer: {
         first_name: form.first_name.trim(),
@@ -181,6 +192,7 @@ async function submit() {
   catch (e) {
     const code = apiErrorCode(e)
     attemptKey = null
+    track('checkout_error', { funnel: 'booking', error_code: code, stage: 'submit' })
     if (code === 'price_changed' || code === 'quote_expired' || code === 'not_available' || code === 'promo_invalid') {
       const before = quote.value?.total_minor ?? 0
       await trip.refresh()

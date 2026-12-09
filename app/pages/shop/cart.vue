@@ -10,7 +10,11 @@ const { data: config } = await useShopConfig()
 if (config.value?.status !== 'open') throw createError({ statusCode: 404, statusMessage: 'Not found' })
 useHead({ meta: [{ name: 'robots', content: 'noindex' }] })
 useSeo({ title: () => `${t('shop.cart.title')} · ${t('common.siteName')}`, description: () => t('shop.description') })
-onMounted(() => store.load())
+const { track } = useAnalytics()
+onMounted(async () => {
+  await store.load()
+  track('view_cart', { funnel: 'shop', items_count: store.cart.value?.item_count ?? 0 })
+})
 const cart = store.cart
 
 const code = ref('')

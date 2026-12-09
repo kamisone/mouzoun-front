@@ -4,6 +4,7 @@ import { seoAdminApi } from '~/utils/seo-admin-api'
 import { i18nAdminApi } from '~/utils/i18n-admin-api'
 import { mediaAdminApi } from '~/utils/media-admin-api'
 import { reviewsAdminApi } from '~/utils/reviews-admin-api'
+import { analyticsAdminApi } from '~/utils/analytics-admin-api'
 import type { LegalEntityForm, LegalEntityResponse } from '~/utils/legal-entity'
 import type { Media, MediaKind, MediaVisibility, Paginated, User } from '~/utils/types'
 import type { PaymentOption, RegisterGuest, TripItem, TripQuote } from '~/utils/booking-types'
@@ -42,6 +43,8 @@ export function useAdminApi() {
     library: mediaAdminApi(http),
     /** Avis clients: moderation, replies, photos, reports, requests, suppressions, settings. */
     reviews: reviewsAdminApi(http),
+    /** Statistiques: reports, live counters, CSV exports, settings (`/v1/admin/analytics/...`). */
+    analytics: analyticsAdminApi(http),
     /** Machine translation of admin content: the source locale's fields → every other locale. */
     translations: {
       generate: (body: { fields: Record<string, string>, html?: string[], source_locale?: string, targets?: string[] }) =>

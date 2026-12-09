@@ -86,6 +86,38 @@ test('refusing stores the choice, measures nothing and survives a reload; the fo
   expect((await stored(page)).choice).toBe('granted')
 })
 
+test('the preferences keep both measurements apart, tell the API, and withdrawal deletes the visitor id', async ({ page, context }) => {
+  const consentCookie = async () => (await context.cookies()).find(c => c.name === 'mz_consent')?.value ?? null
+  const proofs: { source: string, choices: Record<string, boolean> }[] = []
+  page.on('request', (r) => {
+    if (r.method() === 'POST' && r.url().endsWith('/v1/consent')) proofs.push(r.postDataJSON())
+  })
+  await page.goto('/')
+  await ready(page)
+  // Accepting writes the server-readable cookie too: analytics 1, marketing 0, anonymous 1.
+  await banner(page, 'fr').getByRole('button', { name: tr('fr', 'consent.accept') }).click()
+  await expect.poll(consentCookie).toMatch(/^1\.[0-9a-f-]{36}\.101\.\d+$/)
+  await expect.poll(() => proofs.length).toBe(1)
+  expect(proofs[0]).toMatchObject({ source: 'banner', choices: { analytics: true, marketing: false, exempt_measurement: true } })
+  // A visitor id set by the measurement, then the full measurement withdrawn from the footer.
+  await context.addCookies([{ name: 'mz_vid', value: '5b3e9c1a-2f4d-4e8b-9a6c-1d2e3f4a5b6c', url: page.url() }])
+  await page.getByTestId('footer-cookies').click()
+  const prefs = page.getByTestId('cookie-preferences')
+  await expect(prefs).toBeVisible()
+  await expect(prefs.getByRole('switch', { name: tr('fr', 'consent.full.title') })).toBeChecked()
+  // Switching the anonymous measurement off turns the full one off too: nothing is measured.
+  await prefs.getByRole('switch', { name: tr('fr', 'consent.anonymous.title') }).click()
+  await expect(prefs.getByRole('switch', { name: tr('fr', 'consent.full.title') })).not.toBeChecked()
+  await expect(prefs.getByRole('switch', { name: tr('fr', 'consent.full.title') })).toBeDisabled()
+  await page.getByTestId('cookie-save').click()
+  await expect(banner(page, 'fr')).toBeHidden()
+  await expect.poll(consentCookie).toMatch(/\.000\.\d+$/)
+  expect((await stored(page)).choice).toBe('denied')
+  expect((await context.cookies()).some(c => c.name === 'mz_vid')).toBe(false)
+  await expect.poll(() => proofs.length).toBe(2)
+  expect(proofs[1]).toMatchObject({ source: 'withdrawal', choices: { analytics: false, exempt_measurement: false } })
+})
+
 test('is reached early and operated with the keyboard', async ({ page }) => {
   await page.goto('/')
   await ready(page)

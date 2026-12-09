@@ -120,7 +120,7 @@ watchDebounced([priceMin, priceMax], ([a, b]) => update({ min: a || undefined, m
       <MzEmptyState v-if="!pending && !cards.length" icon="i-lucide-search-x" :title="t('shop.empty')" description="" />
       <ul v-else class="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 xl:grid-cols-4">
         <li v-for="(p, i) in cards" :key="p.id">
-          <MzShopCard :product="p" :can-buy="canBuy" :priority="i < 4" />
+          <MzShopCard :product="p" :can-buy="canBuy" :priority="i < 4" :index="i" list-name="shop" />
         </li>
       </ul>
       <div v-if="nextPage" class="flex justify-center">

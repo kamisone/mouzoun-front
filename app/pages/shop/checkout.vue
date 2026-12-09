@@ -22,7 +22,12 @@ const { data: config } = await useShopConfig()
 if (config.value?.status !== 'open') throw createError({ statusCode: 404, statusMessage: 'Not found' })
 useHead({ meta: [{ name: 'robots', content: 'noindex' }] })
 useSeo({ title: () => `${t('shop.checkout.title')} · ${t('common.siteName')}`, description: () => t('shop.description') })
-onMounted(() => store.load())
+const { track, checkoutContext } = useAnalytics()
+onMounted(async () => {
+  await store.load()
+  const c = store.cart.value
+  if (c?.items.length) track('begin_checkout', { funnel: 'shop', value_minor: c.totals.total_minor, currency: c.currency, items_count: c.item_count })
+})
 const cart = store.cart
 
 const emptyAddress = (): Address => ({ first_name: '', last_name: '', line1: '', line2: '', city: '', region: '', postal_code: '', country_code: config.value?.ships_to_countries[0] ?? 'FR', phone: '', delivery_notes: '' })
@@ -68,6 +73,9 @@ const payments = computed(() => (cart.value?.payment_methods ?? []).map((m: Paym
   label: t(`shop.checkout.payment.${m}`),
   description: t(`shop.checkout.payment.${m}Hint`, { fee: money(Math.max(0, ...(cart.value?.shipping_lines ?? []).map(l => l.cod_fee_minor)), cart.value?.currency) }),
 })))
+watch(() => form.payment_method, (m) => {
+  if (m) track('add_payment_info', { funnel: 'shop', payment_type: m })
+})
 watch(payments, (p) => { if (form.payment_method && !p.some(x => x.value === form.payment_method)) form.payment_method = undefined })
 
 /** Sends the delivery choice; the cart comes back re-priced (shipping options, COD...). */
@@ -85,6 +93,7 @@ async function saveFulfillment() {
       shipping_rate_ids: chosenRates.value,
       email: form.email || null,
     })
+    track('add_shipping_info', { funnel: 'shop', shipping_tier: form.method })
   }
   catch (e) {
     applyServerErrors(e)
@@ -135,6 +144,7 @@ async function submit() {
   try {
     if (form.method !== 'pickup') await saveFulfillment()
     const result = await api.checkout({
+      analytics: checkoutContext(),
       payment_method: form.payment_method!,
       email: form.email.trim(),
       phone: form.phone || form.address.phone || null,
@@ -150,9 +160,10 @@ async function submit() {
       window.location.assign(result.order.redirect_url)
       return
     }
-    await navigateTo(shopPath(`orders/${result.order.number}?t=${result.access_token}`))
+    await navigateTo(shopPath(`orders/${result.order.number}?t=${result.access_token}&new=1`))
   }
   catch (e) {
+    track('checkout_error', { funnel: 'shop', error_code: apiErrorCode(e), stage: 'submit' })
     applyServerErrors(e)
     // A refused attempt (issues, payment) can be retried with a new key after changes.
     attemptKey = newIdempotencyKey()

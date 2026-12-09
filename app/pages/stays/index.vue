@@ -36,7 +36,7 @@ const { data: search, pending, error } = await useAsyncData(
   { watch: [() => params.value, guests] },
 )
 watch(search, (s) => {
-  if (s) track('view_item_list', { item_list_name: 'stays', items: s.results.map(r => ({ item_id: r.product.id, item_name: r.product.name })) })
+  if (s && import.meta.client) track('view_item_list', { funnel: 'booking', item_list_name: 'stays', items_count: s.results.length })
 }, { immediate: true })
 
 const sort = ref<'recommended' | 'price' | 'rating'>('recommended')
@@ -66,7 +66,10 @@ async function choose(result: SearchResult, option: SearchOption) {
       quantity: result.quantity,
       guests: guests.value,
     })
-    track('select_item', { items: [{ item_id: result.product.id, item_name: result.product.name, item_variant: option.rate_plan?.code }] })
+    const item = { funnel: 'booking' as const, item_id: result.product.id, item_kind: result.product.kind }
+    track('select_item', { ...item, item_list_name: 'stays', index: results.value.indexOf(result) })
+    const p = params.value.party
+    track('add_to_cart', { ...item, value_minor: option.total_minor, quantity: result.quantity, ...bookingContext({ arrival: params.value.checkin, departure: params.value.checkout, adults: p.adults, children: p.children, ratePlan: option.rate_plan?.code }) })
     await navigateTo(localePath('/trip'))
   }
   catch (e) {

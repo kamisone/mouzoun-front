@@ -70,6 +70,8 @@ const lists = computed(() => [
       <MzStatCard :label="t('admin.today.requests')" :value="data?.requests.length ?? null" icon="i-lucide-hourglass" />
     </MzGrid>
 
+    <MzAnalyticsTiles v-if="user?.permissions.includes('analytics.read')" />
+
     <div class="grid gap-6 xl:grid-cols-3">
       <UCard v-for="list in lists" :key="list.key">
         <template #header>

@@ -80,6 +80,15 @@ export default defineConfig({
     // (reviews.moderate + settings.write: manager). Runs back binaries through stack.sh cli
     // (mouzoun-cli reviews run-requests --at, seed_dev complete) and needs the media worker.
     { name: 'reviews', testMatch: /\/reviews\.spec\.ts/, dependencies: ['setup'], use: { ...desktop, storageState: staffState } },
+    // Statistiques: consent levels, a paid booking in the funnel, refused dates, GA4 after consent
+    // (analytics.read: manager). Runs mouzoun-cli analytics refresh through stack.sh cli.
+    // Chromium without `navigator.webdriver`: the collector counts automated browsers as bots.
+    {
+      name: 'analytics',
+      testMatch: /\/analytics\.spec\.ts/,
+      dependencies: ['setup'],
+      use: { ...frenchDesktop, storageState: staffState, launchOptions: { args: ['--disable-blink-features=AutomationControlled'] } },
+    },
     // Page builder: the staff account needs content.publish (manager or super_admin).
     { name: 'builder', testMatch: /builder\.spec\.ts/, dependencies: ['setup'], use: { ...frenchDesktop, viewport: { width: 1600, height: 1000 }, storageState: staffState } },
     ...(process.env.STRIPE_E2E === '1'

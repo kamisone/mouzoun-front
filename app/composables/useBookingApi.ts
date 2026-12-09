@@ -19,6 +19,8 @@ import type {
 } from '~/utils/booking-types'
 
 export interface CheckoutBody {
+  /** The visitor's measurement context (the API records the conversion). */
+  analytics?: { level: 'A' | 'B', sid?: string, locale: string }
   quote_token: string
   customer: { first_name: string, last_name: string, email: string, phone?: string, country_code?: string, whatsapp_preferred?: boolean }
   payment_option: PaymentOption

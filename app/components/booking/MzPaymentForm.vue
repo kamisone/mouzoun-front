@@ -10,7 +10,7 @@ import { stripeAppearance } from '~/theme/stripe'
  */
 interface StripeLike {
   elements: (o: Record<string, unknown>) => { create: (type: string, o?: Record<string, unknown>) => { mount: (el: HTMLElement) => void, on: (e: string, cb: (ev: { complete?: boolean }) => void) => void } }
-  confirmPayment: (o: Record<string, unknown>) => Promise<{ error?: { message?: string }, paymentIntent?: { status: string } }>
+  confirmPayment: (o: Record<string, unknown>) => Promise<{ error?: { message?: string, code?: string, decline_code?: string, type?: string }, paymentIntent?: { status: string } }>
 }
 
 const props = defineProps<{
@@ -64,6 +64,8 @@ onMounted(async () => {
   }
 })
 
+const { track } = useAnalytics()
+
 async function pay() {
   error.value = null
   busy.value = true
@@ -77,6 +79,8 @@ async function pay() {
     const result = await stripe.confirmPayment({ elements, confirmParams: { return_url: props.returnUrl }, redirect: 'if_required' })
     if (result.error) {
       error.value = result.error.message ?? t('booking.pay.declined')
+      // The code only (never Stripe's message, which may quote the card).
+      track('payment_failed', { funnel: 'booking', error_code: result.error.decline_code ?? result.error.code ?? result.error.type, payment_type: props.payment.provider })
       emit('failed', error.value)
     }
     else {
@@ -94,6 +98,7 @@ async function pay() {
 async function decline() {
   await api.fakePayment(props.payment.payment_id, 'fail').catch(() => null)
   error.value = t('booking.pay.declined')
+  track('payment_failed', { funnel: 'booking', error_code: 'card_declined', payment_type: props.payment.provider })
   emit('failed', error.value)
 }
 </script>

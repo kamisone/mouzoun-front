@@ -83,6 +83,24 @@ const navigation = computed<NavigationMenuItem[]>(() => [
       } as NavigationMenuItem]
     : []),
   { label: t('admin.customers'), icon: 'i-lucide-users', to: '/admin/customers' },
+  ...(user.value?.permissions.includes('analytics.read')
+    ? [{
+        label: t('admin.analytics.title'),
+        icon: 'i-lucide-chart-column',
+        to: '/admin/analytics',
+        defaultOpen: route.path.startsWith('/admin/analytics'),
+        children: [
+          { label: t('admin.analytics.nav.overview'), to: '/admin/analytics', exact: true },
+          { label: t('admin.analytics.nav.booking'), to: '/admin/analytics/booking' },
+          { label: t('admin.analytics.nav.shop'), to: '/admin/analytics/shop' },
+          { label: t('admin.analytics.nav.acquisition'), to: '/admin/analytics/acquisition' },
+          { label: t('admin.analytics.nav.products'), to: '/admin/analytics/products' },
+          { label: t('admin.analytics.nav.demand'), to: '/admin/analytics/demand' },
+          { label: t('admin.analytics.nav.live'), to: '/admin/analytics/live' },
+          ...(user.value?.permissions.includes('analytics.manage') ? [{ label: t('admin.analytics.nav.settings'), to: '/admin/analytics/settings' }] : []),
+        ],
+      } as NavigationMenuItem]
+    : []),
   ...(canModerate.value
     ? [{
         label: t('admin.reviews.title'),

@@ -1600,10 +1600,26 @@
   },
   "consent": {
     "title": "Cookies",
-    "text": "Usamos las cookies necesarias para la cesta y, con tu consentimiento, para medir la audiencia. Guardamos tu elección 6 meses y puedes cambiarla cuando quieras desde el pie de página.",
+    "text": "Usamos cookies necesarias para la cesta y una medición de audiencia anónima, sin cookies, que puede desactivar. Con su consentimiento, una medición de audiencia completa. Su elección se conserva 6 meses y puede cambiarla en cualquier momento desde el pie de página.",
     "policy": "Más información",
     "reject": "Rechazar todo",
-    "accept": "Aceptar todo"
+    "accept": "Aceptar todo",
+    "customize": "Personalizar",
+    "preferences": "Sus preferencias de medición de audiencia",
+    "save": "Guardar mis opciones",
+    "anonymous": {
+      "title": "Medición de audiencia anónima",
+      "text": "Estadísticas sin cookies ni identificador en su dispositivo, exentas de consentimiento. Puede desactivarla."
+    },
+    "full": {
+      "title": "Medición de audiencia completa",
+      "text": "Reconoce este navegador de una visita a otra (cookie de 13 meses, nunca prolongada) para entender mejor las reservas. Solo con su consentimiento."
+    },
+    "google": "Con Google Analytics: estas estadísticas también se envían a Google (Estados Unidos).",
+    "marketing": {
+      "title": "Publicidad",
+      "text": "Informa a Google Ads de que una reserva siguió a un clic en uno de nuestros anuncios (cookies de Google de 90 días). Solo con tu consentimiento."
+    }
   },
   "reviews": {
     "title": "Opiniones de los viajeros",
