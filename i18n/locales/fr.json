@@ -145,7 +145,20 @@
   "map": {
     "title": "Carte",
     "consent": "La carte est fournie par OpenStreetMap. Elle ne se charge qu'à votre demande.",
-    "load": "Afficher la carte"
+    "load": "Afficher la carte",
+    "loading": "Chargement de la carte",
+    "unavailable": "La carte ne peut pas s'afficher sur cet appareil.",
+    "zoomIn": "Zoomer",
+    "zoomOut": "Dézoomer",
+    "recentre": "Recentrer la carte",
+    "fullscreen": "Plein écran",
+    "exitFullscreen": "Quitter le plein écran",
+    "attribution": "Sources de la carte",
+    "gestures": {
+      "windows": "Utilisez Ctrl + molette pour zoomer",
+      "mac": "Utilisez ⌘ + molette pour zoomer",
+      "mobile": "Utilisez deux doigts pour déplacer la carte"
+    }
   },
   "gallery": {
     "open": "Agrandir l'image {index}",
@@ -5009,7 +5022,15 @@
     },
     "map": {
       "distances": "Distances depuis le camp",
-      "directions": "Itinéraire"
+      "directions": "Itinéraire",
+      "address": "Adresse",
+      "gps": "Coordonnées GPS",
+      "copy": "Copier",
+      "copied": "Copié",
+      "north": "N",
+      "south": "S",
+      "east": "E",
+      "west": "O"
     },
     "newsletter": {
       "submit": "S'inscrire",

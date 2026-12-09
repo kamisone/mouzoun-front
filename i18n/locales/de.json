@@ -145,7 +145,20 @@
   "map": {
     "title": "Karte",
     "consent": "Die Karte stammt von OpenStreetMap. Sie wird erst geladen, wenn Sie es wünschen.",
-    "load": "Karte anzeigen"
+    "load": "Karte anzeigen",
+    "loading": "Karte wird geladen",
+    "unavailable": "Die Karte kann auf diesem Gerät nicht angezeigt werden.",
+    "zoomIn": "Vergrößern",
+    "zoomOut": "Verkleinern",
+    "recentre": "Karte zentrieren",
+    "fullscreen": "Vollbild",
+    "exitFullscreen": "Vollbild beenden",
+    "attribution": "Kartenquellen",
+    "gestures": {
+      "windows": "Strg + Mausrad zum Zoomen verwenden",
+      "mac": "⌘ + Mausrad zum Zoomen verwenden",
+      "mobile": "Karte mit zwei Fingern bewegen"
+    }
   },
   "gallery": {
     "open": "Bild {index} vergrößern",
@@ -1157,7 +1170,15 @@
     },
     "map": {
       "distances": "Entfernungen vom Camp",
-      "directions": "Route"
+      "directions": "Route",
+      "address": "Adresse",
+      "gps": "GPS-Koordinaten",
+      "copy": "Kopieren",
+      "copied": "Kopiert",
+      "north": "N",
+      "south": "S",
+      "east": "O",
+      "west": "W"
     },
     "newsletter": {
       "submit": "Anmelden",

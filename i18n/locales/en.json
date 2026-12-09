@@ -145,7 +145,20 @@
   "map": {
     "title": "Map",
     "consent": "The map is provided by OpenStreetMap. It only loads when you ask for it.",
-    "load": "Show the map"
+    "load": "Show the map",
+    "loading": "Loading the map",
+    "unavailable": "The map can't be shown on this device.",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "recentre": "Recentre the map",
+    "fullscreen": "Full screen",
+    "exitFullscreen": "Exit full screen",
+    "attribution": "Map sources",
+    "gestures": {
+      "windows": "Use Ctrl + scroll to zoom the map",
+      "mac": "Use ⌘ + scroll to zoom the map",
+      "mobile": "Use two fingers to move the map"
+    }
   },
   "gallery": {
     "open": "Enlarge image {index}",
@@ -4810,7 +4823,15 @@
     },
     "map": {
       "distances": "Distances from the camp",
-      "directions": "Directions"
+      "directions": "Directions",
+      "address": "Address",
+      "gps": "GPS coordinates",
+      "copy": "Copy",
+      "copied": "Copied",
+      "north": "N",
+      "south": "S",
+      "east": "E",
+      "west": "W"
     },
     "newsletter": {
       "submit": "Sign up",

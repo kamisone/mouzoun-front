@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { TableColumn } from '@nuxt/ui'
+import type { RenderedSection } from '~/utils/page-types'
 import { BRAND_COLORS, SHADES } from '~/theme/palette'
 
 /**
@@ -51,6 +52,27 @@ const offers = computed(() => [
 const gallery = computed(() => (['oasis', 'mint-tea', 'host', 'sunset-ripples', 'camp'] as const).map(s => ({ src: photo(s).src, srcset: photo(s).srcset, alt: photo(s).alt, lqip: photo(s).lqip })))
 
 const price = ref<number | null>(12050)
+/** The "Nous trouver" section (self-hosted map) with demo places. */
+const findUs: RenderedSection = {
+  id: 'styleguide-map',
+  type: 'map',
+  anchor_id: null,
+  visible_on: 'all',
+  analytics_label: null,
+  appearance: {},
+  settings: { zoom: 9, show_directions: true, show_distance_table: true },
+  content: { title: 'Nous trouver', text: 'À M’ssici, entre Alnif et Rissani, au cœur du Tafilalet.' },
+  items: [],
+  data: {
+    camp: { lat: 31.238933, lng: -4.701349, address: 'Douar M’ssici, Alnif — Rissani, Maroc' },
+    places: [
+      { id: 'p1', name: 'Rissani', description: 'Souk, ksour et porte du Tafilalet', lat: 31.2833, lng: -4.2667, distance_km: 45 },
+      { id: 'p2', name: 'Alnif', description: 'Fossiles et route de Tinghir', lat: 31.1167, lng: -5.1667, distance_km: 47 },
+      { id: 'p3', name: 'Merzouga', description: 'Dunes de l’Erg Chebbi', lat: 31.0802, lng: -4.0136, distance_km: 82 },
+      { id: 'p4', name: 'Errachidia', description: 'Aéroport Moulay Ali Cherif', lat: 31.9314, lng: -4.4244, distance_km: 125 },
+    ],
+  },
+}
 const title = ref<Record<string, string>>({ fr: 'Tente nomade', en: 'Nomad tent', ar: '' })
 const dates = ref({ start: '2027-01-15', end: '2027-01-17' })
 const image = ref<string | undefined>()
@@ -221,6 +243,8 @@ const columns: TableColumn<Row>[] = [
         :items="[{ title: 'Accès', text: 'Route N12, environ 45 km de Rissani.' }, { title: 'Arrivée', text: 'Accueil à partir de 14 h.' }, { title: 'Saison', text: 'D’octobre à avril.' }]"
       />
     </MzSection>
+
+    <div class="py-24"><SectionMap :section="findUs" :index="0" /></div>
 
     <MzCtaBanner eyebrow="MzCtaBanner" title="Une nuit sous les étoiles vous attend" description="Sand surface, serif title, one action.">
       <UButton :label="t('home.cta')" size="lg" />

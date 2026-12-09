@@ -9,5 +9,5 @@ export default withNuxt({
   },
 }).append({
   // Generated / vendored
-  ignores: ['.output/**', '.nuxt/**', 'playwright-report/**', 'test-results/**'],
+  ignores: ['.output/**', '.nuxt/**', 'public/map/**', 'playwright-report/**', 'test-results/**'],
 })

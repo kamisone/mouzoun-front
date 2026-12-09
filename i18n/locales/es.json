@@ -145,7 +145,20 @@
   "map": {
     "title": "Mapa",
     "consent": "El mapa lo proporciona OpenStreetMap. Solo se carga si lo pides.",
-    "load": "Mostrar el mapa"
+    "load": "Mostrar el mapa",
+    "loading": "Cargando el mapa",
+    "unavailable": "El mapa no se puede mostrar en este dispositivo.",
+    "zoomIn": "Acercar",
+    "zoomOut": "Alejar",
+    "recentre": "Volver a centrar el mapa",
+    "fullscreen": "Pantalla completa",
+    "exitFullscreen": "Salir de pantalla completa",
+    "attribution": "Fuentes del mapa",
+    "gestures": {
+      "windows": "Usa Ctrl + rueda para hacer zoom",
+      "mac": "Usa ⌘ + rueda para hacer zoom",
+      "mobile": "Usa dos dedos para mover el mapa"
+    }
   },
   "gallery": {
     "open": "Ampliar la imagen {index}",
@@ -1157,7 +1170,15 @@
     },
     "map": {
       "distances": "Distancias desde el campamento",
-      "directions": "Cómo llegar"
+      "directions": "Cómo llegar",
+      "address": "Dirección",
+      "gps": "Coordenadas GPS",
+      "copy": "Copiar",
+      "copied": "Copiado",
+      "north": "N",
+      "south": "S",
+      "east": "E",
+      "west": "O"
     },
     "newsletter": {
       "submit": "Suscribirme",

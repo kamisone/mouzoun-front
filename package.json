@@ -14,7 +14,8 @@
     "test:unit": "vitest run --project unit",
     "test:components": "vitest run --project nuxt",
     "test:e2e": "playwright test",
-    "postinstall": "nuxt prepare"
+    "postinstall": "nuxt prepare",
+    "map:assets": "node scripts/map-assets.mjs"
   },
   "dependencies": {
     "@iconify-json/lucide": "^1.2.153",
@@ -24,8 +25,10 @@
     "@nuxt/image": "^2.2.1",
     "@nuxt/ui": "^4.12.0",
     "@nuxtjs/i18n": "^10.6.0",
+    "@protomaps/basemaps": "^5.7.2",
     "@vueuse/core": "^15.0.0",
     "@vueuse/nuxt": "^15.0.0",
+    "maplibre-gl": "^5.24.1",
     "nuxt": "^4.6.4",
     "tailwindcss": "^4.3.5",
     "uqr": "0.1.2",
@@ -33,12 +36,14 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.0",
+    "@mapbox/mapbox-gl-rtl-text": "^0.3.0",
     "@nuxt/eslint": "^1.17.0",
     "@nuxt/test-utils": "^4.4.0",
     "@playwright/test": "^1.65.0",
     "@vue/test-utils": "^2.5.1",
     "eslint": "^10.14.0",
     "happy-dom": "^21.0.4",
+    "pmtiles": "^4.5.0",
     "typescript": "~5.9",
     "vitest": "^5.1.0",
     "vue-tsc": "^3.3.14"

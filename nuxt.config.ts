@@ -109,6 +109,9 @@ export default defineNuxtConfig({
     // served to the next (tests/fullstack/privacy.spec.ts checks two visitors never mix).
     // Public pages: cache rendered HTML at the server (stale-while-revalidate)
     '/**': { swr: 300 },
+    // Self-hosted map (scripts/map-assets.mjs): binary tiles and glyphs, never through the HTML
+    // cache (it corrupts binary bodies); tile URLs carry the build, so they can be kept a year.
+    '/map/**': { cache: false, headers: { 'Cache-Control': 'public, max-age=31536000, immutable' } },
     // Admin back-office: client-rendered SPA, never cached or indexed
     // `/**` patterns do not match the bare path: the dashboard needs its own rule.
     '/admin': { ssr: false, cache: false, headers: { 'X-Robots-Tag': 'noindex, nofollow', 'Cache-Control': 'no-store' } },

@@ -86,6 +86,7 @@ Large numbers use lining figures (`lining-nums`). Text columns max 680 px (`max-
 | `MzFacts` | numbers row, serif, hairlines |
 | `MzGallery` | horizontal scroll on mobile, editorial row on desktop, lightbox |
 | `MzPracticalInfo` | map (loaded on demand, photo preview) + practical list |
+| `MzLocationMap` | self-hosted map (MapLibre, `public/map` from `npm run map:assets`): shows by itself, no third party; camp pin, numbered place pins, line to the selected place, zoom/recentre/full-screen buttons, Ctrl/⌘ + scroll to zoom. Colours in `app/theme/map-style.ts`. Used by the "Nous trouver" (map) section: title, then map, then address, GPS, places and directions on small screens; map full height beside them on large ones |
 | `MzCtaBanner` | closing band on the sand surface |
 
 Header: transparent with ivory text over a hero (`definePageMeta({ headerOverlay: true })`),
